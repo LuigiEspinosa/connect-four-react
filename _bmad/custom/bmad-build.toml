@@ -1,0 +1,192 @@
+# Team override for bmad-build. Written 2026-12-30 by /wire-bmad-build so every
+# Build run uses Ponytail, the ECC skills, Graphify, context-mode and the Emil
+# design skills, then corrected and extended by the tooling work order
+# (_bmad-output/planning-artifacts/research/tooling-setup-2026-12-30.md,
+# section 3.1).
+#
+# Merges over .claude/skills/bmad-build/customize.toml: lists append to the
+# shipped list, strings replace the shipped value, and both
+# [[workflow.review_layers]] and [[workflow.oneshot_review_layers]] merge by
+# id (the shipped layers stay; the ones below are added).
+# Verify the merge with:
+#   uv run _bmad/scripts/resolve_customization.py --skill .claude/skills/bmad-build --project-root . --key workflow
+#
+# What each tool is on this machine:
+#   Ponytail        plugin ponytail@ponytail. Its rules text arrives through
+#                   the plugin's hooks; `ponytail-review` is a review layer.
+#   ECC             workflow-quality module only, in ~/.claude/skills/. Build
+#                   uses `verification-loop` (review layer) and
+#                   `agent-self-evaluation` (on_complete).
+#   Graphify        CLI plus ~/.claude/skills/graphify. The graph lives in
+#                   graphify-out/ (gitignored) and is refreshed on activation.
+#   context-mode    plugin context-mode@context-mode. Build inherits its hooks;
+#                   the activation step only makes that visible.
+#   Emil skills     animate, apple-design, mobile-native and review-animations
+#                   in ~/.claude/skills/. The Design Review layer reads them by
+#                   path, since review-animations is not model-invocable.
+#   Project skills  security-audit, modern-web-guidance (Chrome's guides,
+#                   read-only) and jury, git-ignored in .claude/skills/ at the
+#                   commits the work order pins.
+#
+# Constitution rule order still holds: a tool recommendation never outranks
+# this repository's AGENTS.md.
+
+[workflow]
+
+activation_steps_prepend = [
+  """Graphify: run `graphify update .` from the repository root, in the background (`run_in_background`), and go on without waiting for it, so that a long refresh never hits the shell's time limit. Until it finishes, query the graph that is already in `graphify-out/`, and trust the file when the two disagree. If one is still running, do not start another. It is incremental and AST only (no LLM), and it also builds the graph from nothing. Report its one-line node and edge count when it finishes. If there is no graph yet, or `graphify` is not on PATH, say so in one line and continue without the graph; it is an aid to investigation, not a gate.""",
+  """context-mode: if the `mcp__plugin_context-mode_context-mode__ctx_*` tools are available, route long command output, large file reads and web fetches through them for the whole run, as the routing injected at session start instructs. If they are absent, say so in one line and continue. If a ctx_* call fails (on this host its shell language can fail while python works), run that command with the native tool and continue. Do not install or repair anything mid-run.""",
+]
+
+persistent_facts = [
+  """Ponytail is on for this run. Apply its ladder before adding any file, dependency, abstraction, helper, config or feature: does it need to exist, is it already in this codebase, does the standard library do it, does the platform do it, does an installed dependency do it, is it one line. Only then write the smallest thing that works. Correctness, validation, error handling, accessibility and security are never what gets cut.""",
+  """Graphify is the first stop for structural questions. In step 2 (Investigate codebase) query the graph before reading files: `graphify query "<question>"` for how something is wired, `graphify affected "<symbol>"` for what a change reaches, `graphify path "A" "B"` for the chain between two symbols, `graphify explain "X"` for one node. Cite the `src=` locations it returns in the Code Map, then read only the files it named. If the graph has nothing on a topic, fall back to reading.""",
+  """ECC skills are installed at user level (~/.claude/skills/, workflow-quality module). Build runs `verification-loop` as a review layer and `agent-self-evaluation` on completion; any other ECC skill is on demand only. When an ECC skill's generic commands differ from this repository's verified ones, the verified ones win: types `npx tsc -b`, tests `npm test -- --run`, build `npm run build`. No linter is defined yet, and Go has no gate until a server exists.""",
+  """Emil design skills are installed at user level (~/.claude/skills/). When the spec adds or changes motion (a disc drop, a transition, an enter or exit, press feedback, a popover, dialog, drawer or sheet), invoke the `animate` skill before writing it and follow its decision order: should it animate at all, what purpose, which tool, which properties, which curve and duration, how it interrupts, how it exits. House rules it must respect: use the Cuatro token contract's motion tokens (`--dur-micro`, `--dur-minor`, `--dur-major`, `--dur-exit`, `--ease-entrance`, `--ease-exit` and `--ease-toggle`, defined in `../cuatro-portfolio/contracts/tokens.css` and vendored here as `cuatro-contracts/`; while that folder is missing, ask for it before the first literal; `--dur-drop`, `--dur-fast` and `--ease-bounce` in `src/index.css` belong to the old design and are not vocabulary) rather than add a literal; animate transform and opacity only; take durations from the contract, whose values win over the skill's under-300ms default (`--dur-major` is 420ms); feedback on pointer-down; popovers scale from their trigger, modals stay centered; `prefers-reduced-motion` gates every duration. The Cuatro token contract, which this game adopts in full as a Satellite, the portfolio's UX spines in `../cuatro-portfolio/_bmad-output/planning-artifacts/ux-designs/ux-cuatro-portfolio-2026-08-15/` and this project's design documents (the UX step's DESIGN.md and EXPERIENCE.md, once they exist) outrank the skill where they disagree. Where `animate` says to invoke `pick-ui-library` for a component, that skill is not installed: the components under `src/components/` stand in, and a new dependency needs Ponytail's ladder. `apple-design` is what the Design Review layer measures the surface against, so read it before writing type, press feedback, hover or focus states rather than meeting it at review. This game is also played on phones, so read `mobile-native` before viewport, input or touch work.""",
+  """Git in this repository (AGENTS.md): `main` is the only branch, so working on `main` is never a branch mismatch and step 1's version control check does not halt for it (a dirty tree still does). Before committing a verified change, re-run the verification commands on the final tree (`npx tsc -b`, `npm test -- --run` and `npm run build`) and the verification layer's secret scan (`git grep -l --untracked` over its patterns, file names only). If one fails, report it and stop. Then commit locally with a Conventional Commit subject line only (`type(scope): summary`, one `-m`, no body, no trailer). Never push, and never create or offer a pull request, even where a step suggests one: a separate session reviews each commit and pushes it.""",
+  """Web platform guides: in step 2, for each web platform capability the spec touches (a dialog, popover or menu, touch or pointer input, a status announcement, element entry and exit, view transitions, container queries, a form or its validation, Core Web Vitals), find the matching guide with Grep over `.claude/skills/modern-web-guidance/guides/` and record its id and Baseline status in the spec's Design Notes (on the one-shot route, in Implementation Notes), so the implementer and the Design Review layer read the same guide. Never run the modern-web-guidance npm CLI.""",
+  """This repository is public, so security weaknesses stay out of every committed file: the spec with its triage and change logs, `deferred-work.md`, code comments, test names and commit subjects. In them, write a security requirement only as the required behavior and its PRD id (when the PRD has one). Never write what the shipped code lacks, how anything could be exploited, or where a weakness lives (no file path, line number, port or credential tied to one), even for a gap the change fixes. Naming where a required control lives in the target design is fine. So the triage row of a security finding this change fixes states only the behavior now required. A security gap this change does not fix, even one that triage rejects as `low` or leaves `maybe-false`, appears only as `pre-existing security finding, tracked privately`: that phrase is its whole triage row and the summary of its `deferred-work.md` entry, whose evidence is `tracked privately`. Append the full finding under a dated heading at the end of the local, git-excluded re-entry assessment (`_bmad-output/planning-artifacts/research/reentry-assessment-<date>.md`), which is never staged. While no such file exists, give the details to the owner in chat and write them to no file.""",
+]
+
+implementation_handoff = """
+Launch a subagent with no prior conversation context, with this prompt:
+
+> Read {spec_file} fully and implement it: the spec is the sole source of truth. Load every file listed in its frontmatter `context:` before you start.
+>
+> Before changing a symbol that has callers outside the spec's `context:` list, run `graphify affected "<symbol>"` from the repository root and read what it names. If `graphify` is unavailable, say so once and continue.
+>
+> Skills, only when the work calls for them (resolve `~` to `$HOME` or `%USERPROFILE%` before reading a file under it): for motion, invoke the `animate` skill first and hold it to the Cuatro token contract: durations and easings come from the contract's tokens (`--dur-major` is 420ms, which wins over the skill's under-300ms rule), never from `--dur-drop`, `--dur-fast` or `--ease-bounce` in `src/index.css`, only transform and opacity animate, `prefers-reduced-motion` gates every duration, and where it says to invoke `pick-ui-library`, use the components under `src/components/` instead and never install a skill; for type, or hover, focus and press states, read `~/.claude/skills/apple-design/SKILL.md`; for viewport, inputs or touch, read `~/.claude/skills/mobile-native/SKILL.md`; for a UI pattern or its fallback, read the matching guide under `.claude/skills/modern-web-guidance/guides/` (the spec's Design Notes name it, or Grep a feature keyword there; never run its npm CLI); for a new screen, use `frontend-design:frontend-design`, ranked below the UX step's DESIGN.md and the Cuatro token contract.
+>
+> This repository is public. In code, comments and tests, state a security requirement as the behavior it requires, never as what was missing or how it could be abused, and use made-up player names, scores and room codes.
+>
+> When done, report what you changed, how you verified it, and anything left incomplete or risky.
+"""
+
+on_complete = """
+Invoke the `agent-self-evaluation` skill on this Build run: score the completed spec and implementation on its five axes with concrete evidence per criterion, and append the scorecard with its ranked improvements to the completion summary. Do not re-run any verification for it.
+"""
+
+# Full route: each layer reads the staged unified diff at {diff_file}.
+
+[[workflow.review_layers]]
+id = "ponytail-review"
+name = "Ponytail Review"
+instruction = """
+Launch a context-free subagent with this prompt:
+
+Invoke the `ponytail-review` skill and apply it to the change exactly as that skill specifies: one line per finding in its `L<line>: <tag> <what>. <replacement>.` format (or `<file>:L<line>: ...` across files), tags `delete:`, `stdlib:`, `native:`, `yagni:` and `shrink:` only, ending with `net: -<N> lines possible.` or `Lean already. Ship.` Over-engineering only; correctness, security and performance belong to the other layers.
+
+Review content: the unified diff at `{diff_file}`. Read that file; it is the content under review.
+
+If the skill is unavailable, report that exact failure and stop. Return only the review result.
+"""
+
+[[workflow.review_layers]]
+id = "ecc-verification-loop"
+name = "ECC Verification Loop"
+instruction = """
+Launch a context-free subagent with this prompt:
+
+Invoke the `verification-loop` skill and run its phases against the current worktree, substituting this repository's verified commands for the skill's generic ones: build `npm run build`, types `npx tsc -b`, tests `npm test -- --run` (`--run` makes Vitest exit on its own; run all of it). While `package.json` has no `lint` script, report lint as `N/A (none defined)` rather than FAIL. While the repository has no `go.mod`, report Go as `N/A (no server yet)`. Report only: where the skill says to stop and fix, change nothing, record the failure and go on to the next phase. Skip the coverage threshold and report the test totals instead. In the security scan, search with `git grep -l --untracked`, which covers files the change creates while the standard excludes keep git-excluded files out, and report file names only, never the matching lines. Point the console.log check at `src/`. For the diff phase read the unified diff at `{diff_file}`, not `git diff HEAD~1`. Produce the skill's VERIFICATION REPORT with real command output excerpts. Never report a PASS you did not observe.
+
+If the skill is unavailable, report that exact failure and stop. Return only the verification report.
+"""
+
+[[workflow.review_layers]]
+id = "emil-review-animations"
+name = "Design Review"
+when = "The change touches a `.tsx` or `.css` file under `src/` (test files excluded), or `index.html`. Decide from the file list of the diff file."
+instruction = """
+Before launching, replace GUIDE_IDS in the prompt below with the modern-web-guidance guide ids recorded in the spec's Design Notes, comma separated, or with `none recorded`. Then launch a context-free subagent with this prompt:
+
+First decide what this layer applies to. Read the unified diff at `{diff_file}` and scan its added and changed lines for two things. Surface: a `.tsx` or `.css` file under `src/`, or `index.html`, changed, test files excluded. Motion: `transition`, `animat`, `@keyframes`, `transform`, `duration-`, `ease-`, `motion`, `useSpring`, `active:` or `data-[state=`. If neither is present, return exactly `No UI surface in this diff. Design review skipped.` and stop.
+
+Read every skill file under the user's home directory, resolving `~` to `$HOME` or `%USERPROFILE%` first. No skill is invoked: `review-animations` is not model-invocable, and reading keeps the layers uniform.
+
+If a surface changed, read `~/.claude/skills/apple-design/SKILL.md` and apply its sections 1 (response), 7 (spatial consistency), 14 (reduced motion), 15 (typography) and 16 (design foundations) to the changed lines: feedback on the press, enter and exit along the same path, reduced motion as a gentler equivalent rather than none, tracking and leading set per size rather than one value for all, specific labels, and every `:hover` rule gated on `@media (hover: hover)`. If the change touches the viewport meta tag, `100vh` or `dvh`, input font size, a touch or pointer handler, `touch-action`, overscroll or `safe-area-inset`, also read `~/.claude/skills/mobile-native/SKILL.md` and apply it: this game is also played on phones.
+
+If motion is present, also read `~/.claude/skills/review-animations/SKILL.md` and `~/.claude/skills/review-animations/STANDARDS.md` and apply them exactly as written, except that the Cuatro token contract's durations win over their under-300ms default (the contract's `--dur-major` is 420ms).
+
+Guides recorded for this change: GUIDE_IDS. For each id, read `.claude/skills/modern-web-guidance/guides/<topic>/<id>.md` in the repository (Glob `**/<id>.md` under that folder finds it) and check that the changed lines follow its pattern and its fallback. Never run the modern-web-guidance npm CLI, and paraphrase a guide rather than quote it.
+
+Report in one Before / After / Why findings table, then the tiered verdict ending in Block or Approve, citing `file:line`. Two house rules narrow every standard. First, a value or behavior that this project's design documents set (the Cuatro token contract, which this game adopts in full as a Satellite; the portfolio's UX spines in `../cuatro-portfolio/_bmad-output/planning-artifacts/ux-designs/ux-cuatro-portfolio-2026-08-15/`; and the UX step's DESIGN.md and EXPERIENCE.md once they exist), or that a code comment documents as a deliberate tradeoff, is a settled decision: name it and do not report it. Second, every proposed fix must use the Cuatro token contract's motion tokens (`--dur-micro`, `--dur-minor`, `--dur-major`, `--dur-exit`, `--ease-entrance`, `--ease-exit` and `--ease-toggle`, defined in `../cuatro-portfolio/contracts/tokens.css` and vendored here as `cuatro-contracts/`; while that folder is missing, ask for it before the first literal; `--dur-drop`, `--dur-fast` and `--ease-bounce` in `src/index.css` belong to the old design and are not vocabulary), never introduce a literal; a token the contract lacks is a change to the contract in cuatro-portfolio, never an edit to the vendored copy. Design and motion only; correctness, security and performance belong to the other layers.
+
+If a skill file is unavailable, report that exact failure and stop. Return only the review result.
+"""
+
+# Planned paths in the security layer's `when`: `server/`, the WebSocket, room
+# code and player name test, `Dockerfile*`, the Compose files and
+# `.github/workflows/`. Check them again once the architecture step fixes the
+# layout (work order, section 6).
+[[workflow.review_layers]]
+id = "security-audit"
+name = "Security Audit (Guidance mode)"
+when = "The change touches `src/store/`, `src/utils/`, `index.html`, `package.json`, `package-lock.json`, `vite.config.ts`, a `tsconfig*.json`, `server/`, a `Dockerfile*`, a Compose file (`compose*.yml`, `docker-compose*.yml` or their `.yaml` forms) or `.github/workflows/`, or a file that opens a WebSocket or handles room codes or player names. Decide from the file list of the diff file, and for the last of these by searching the changed files."
+instruction = """
+Launch a context-free subagent with this prompt:
+
+Invoke the `security-audit` skill in Guidance mode only, for a focused review of the unified diff at `{diff_file}`. Read that file; it is the content under review. Guidance mode here means static review: read the source, and never run target code, never build a sandbox or container, and never change HOME, environment variables or the user profile. Run no six-phase audit, create no output directory and write no artifacts; a lead that would need execution stays `needs_validation`. Never open an env file, the build guide (`docs/find-four-architecture-guide.docx.md`) or a re-entry assessment (`_bmad-output/planning-artifacts/research/reentry-assessment-*.md`), and never copy a secret or private text into a finding. Weigh these attack classes first: move validation; turn order and races; room access; message size and rate; malformed input; resource cleanup; and text from another player shown in the UI. Each finding cites file and line and states the required fix. Do not spawn subagents of your own.
+
+If the skill is unavailable, report that exact failure and stop. Return only the review result.
+"""
+
+# One-shot route: no diff file is staged and no tests run, so each layer reads
+# the changed files in the current worktree instead.
+
+[[workflow.oneshot_review_layers]]
+id = "ponytail-review"
+name = "Ponytail Review"
+instruction = """
+Launch a context-free subagent with this prompt:
+
+Invoke the `ponytail-review` skill and apply it to the change exactly as that skill specifies: one line per finding in its `L<line>: <tag> <what>. <replacement>.` format (or `<file>:L<line>: ...` across files), tags `delete:`, `stdlib:`, `native:`, `yagni:` and `shrink:` only, ending with `net: -<N> lines possible.` or `Lean already. Ship.` Over-engineering only; correctness, security and performance belong to the other layers.
+
+Review content: the changed files in the current worktree. Run `git status --short --untracked-files=all` and `git diff HEAD`, read each untracked file, and inspect them directly before reviewing.
+
+If the skill is unavailable, report that exact failure and stop. Return only the review result.
+"""
+
+[[workflow.oneshot_review_layers]]
+id = "ecc-verification-loop"
+name = "ECC Verification Loop"
+instruction = """
+Launch a context-free subagent with this prompt:
+
+Invoke the `verification-loop` skill and run its phases against the current worktree, substituting this repository's verified commands for the skill's generic ones: build `npm run build`, types `npx tsc -b`, tests `npm test -- --run` (`--run` makes Vitest exit on its own; the one-shot route runs no tests of its own, so run all of it here). While `package.json` has no `lint` script, report lint as `N/A (none defined)` rather than FAIL. While the repository has no `go.mod`, report Go as `N/A (no server yet)`. Report only: where the skill says to stop and fix, change nothing, record the failure and go on to the next phase. Skip the coverage threshold and report the test totals instead. In the security scan, search with `git grep -l --untracked`, which covers files the change creates while the standard excludes keep git-excluded files out, and report file names only, never the matching lines. Point the console.log check at `src/`. For the diff phase use the changed files in the current worktree (`git status --short --untracked-files=all` and `git diff HEAD`, untracked files included), not `git diff HEAD~1`. Produce the skill's VERIFICATION REPORT with real command output excerpts. Never report a PASS you did not observe.
+
+If the skill is unavailable, report that exact failure and stop. Return only the verification report.
+"""
+
+[[workflow.oneshot_review_layers]]
+id = "emil-review-animations"
+name = "Design Review"
+when = "The changed files in the current worktree touch a `.tsx` or `.css` file under `src/` (test files excluded), or `index.html`. Decide from `git status --short --untracked-files=all`."
+instruction = """
+Before launching, replace GUIDE_IDS in the prompt below with the modern-web-guidance guide ids recorded in the spec's Implementation Notes, comma separated, or with `none recorded`. Then launch a context-free subagent with this prompt:
+
+First decide what this layer applies to. Run `git status --short --untracked-files=all` and `git diff HEAD`, read each untracked file, and scan the added and changed lines for two things. Surface: a `.tsx` or `.css` file under `src/`, or `index.html`, changed, test files excluded. Motion: `transition`, `animat`, `@keyframes`, `transform`, `duration-`, `ease-`, `motion`, `useSpring`, `active:` or `data-[state=`. If neither is present, return exactly `No UI surface in this diff. Design review skipped.` and stop.
+
+Read every skill file under the user's home directory, resolving `~` to `$HOME` or `%USERPROFILE%` first. No skill is invoked: `review-animations` is not model-invocable, and reading keeps the layers uniform.
+
+If a surface changed, read `~/.claude/skills/apple-design/SKILL.md` and apply its sections 1 (response), 7 (spatial consistency), 14 (reduced motion), 15 (typography) and 16 (design foundations) to the changed lines: feedback on the press, enter and exit along the same path, reduced motion as a gentler equivalent rather than none, tracking and leading set per size rather than one value for all, specific labels, and every `:hover` rule gated on `@media (hover: hover)`. If the change touches the viewport meta tag, `100vh` or `dvh`, input font size, a touch or pointer handler, `touch-action`, overscroll or `safe-area-inset`, also read `~/.claude/skills/mobile-native/SKILL.md` and apply it: this game is also played on phones.
+
+If motion is present, also read `~/.claude/skills/review-animations/SKILL.md` and `~/.claude/skills/review-animations/STANDARDS.md` and apply them exactly as written, except that the Cuatro token contract's durations win over their under-300ms default (the contract's `--dur-major` is 420ms).
+
+Guides recorded for this change: GUIDE_IDS. For each id, read `.claude/skills/modern-web-guidance/guides/<topic>/<id>.md` in the repository (Glob `**/<id>.md` under that folder finds it) and check that the changed lines follow its pattern and its fallback. Never run the modern-web-guidance npm CLI, and paraphrase a guide rather than quote it.
+
+Report in one Before / After / Why findings table, then the tiered verdict ending in Block or Approve, citing `file:line`. Two house rules narrow every standard. First, a value or behavior that this project's design documents set (the Cuatro token contract, which this game adopts in full as a Satellite; the portfolio's UX spines in `../cuatro-portfolio/_bmad-output/planning-artifacts/ux-designs/ux-cuatro-portfolio-2026-08-15/`; and the UX step's DESIGN.md and EXPERIENCE.md once they exist), or that a code comment documents as a deliberate tradeoff, is a settled decision: name it and do not report it. Second, every proposed fix must use the Cuatro token contract's motion tokens (`--dur-micro`, `--dur-minor`, `--dur-major`, `--dur-exit`, `--ease-entrance`, `--ease-exit` and `--ease-toggle`, defined in `../cuatro-portfolio/contracts/tokens.css` and vendored here as `cuatro-contracts/`; while that folder is missing, ask for it before the first literal; `--dur-drop`, `--dur-fast` and `--ease-bounce` in `src/index.css` belong to the old design and are not vocabulary), never introduce a literal; a token the contract lacks is a change to the contract in cuatro-portfolio, never an edit to the vendored copy. Design and motion only; correctness, security and performance belong to the other layers.
+
+If a skill file is unavailable, report that exact failure and stop. Return only the review result.
+"""
+
+[[workflow.oneshot_review_layers]]
+id = "security-audit"
+name = "Security Audit (Guidance mode)"
+when = "The changed files in the current worktree touch `src/store/`, `src/utils/`, `index.html`, `package.json`, `package-lock.json`, `vite.config.ts`, a `tsconfig*.json`, `server/`, a `Dockerfile*`, a Compose file (`compose*.yml`, `docker-compose*.yml` or their `.yaml` forms) or `.github/workflows/`, or a file that opens a WebSocket or handles room codes or player names. Decide from `git status --short --untracked-files=all`, and for the last of these by searching the changed files."
+instruction = """
+Launch a context-free subagent with this prompt:
+
+Invoke the `security-audit` skill in Guidance mode only, for a focused review of the changed files in the current worktree. Run `git status --short --untracked-files=all` and `git diff HEAD`, read each untracked file, and inspect them directly before reviewing. Guidance mode here means static review: read the source, and never run target code, never build a sandbox or container, and never change HOME, environment variables or the user profile. Run no six-phase audit, create no output directory and write no artifacts; a lead that would need execution stays `needs_validation`. Never open an env file, the build guide (`docs/find-four-architecture-guide.docx.md`) or a re-entry assessment (`_bmad-output/planning-artifacts/research/reentry-assessment-*.md`), and never copy a secret or private text into a finding. Weigh these attack classes first: move validation; turn order and races; room access; message size and rate; malformed input; resource cleanup; and text from another player shown in the UI. Each finding cites file and line and states the required fix. Do not spawn subagents of your own.
+
+If the skill is unavailable, report that exact failure and stop. Return only the review result.
+"""

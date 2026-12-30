@@ -1,0 +1,25 @@
+# Team override for bmad-ux, per the tooling work order
+# (_bmad-output/planning-artifacts/research/tooling-setup-2026-12-30.md,
+# section 3.4). Arrays append to the shipped defaults.
+# Verify the merge with:
+#   uv run _bmad/scripts/resolve_customization.py --skill .claude/skills/bmad-ux --project-root . --key workflow
+
+[workflow]
+
+persistent_facts = [
+  """The visual source of truth is the Cuatro design contract (v2.0.0) in `../cuatro-portfolio/contracts/` (tokens.css, fonts.css, tailwind.css, registry.json), which this game adopts in full as a Satellite, together with the portfolio's UX spines in `../cuatro-portfolio/_bmad-output/planning-artifacts/ux-designs/ux-cuatro-portfolio-2026-08-15/` (DESIGN.md, EXPERIENCE.md). Read the sections a task needs rather than whole files. Motion uses the contract's `--dur-*` and `--ease-*` tokens; `--dur-drop`, `--dur-fast` and `--ease-bounce` in `src/index.css` belong to the old design and are not vocabulary. A token the contract lacks is a change to the contract in cuatro-portfolio, never a local value. Where a skill asks for a UI library, the components under `src/components/` stand in.""",
+]
+
+creative_tools = [
+  """frontend-design, for aesthetic direction within the Cuatro contract: invoke `frontend-design:frontend-design`. The contract and the portfolio's UX spines outrank it.""",
+]
+
+external_sources = [
+  """Chrome's modern web guidance, read locally: before committing a web platform behavior (a dialog, popover or menu, touch or pointer input, a status announcement, element entry and exit, view transitions, container queries, a form or its validation, Core Web Vitals), Grep `.claude/skills/modern-web-guidance/guides/` for it, read the matching guide, and cite its id and Baseline status. Never run its npm CLI.""",
+]
+
+finalize_reviewers = [
+  """Apple design review: read `~/.claude/skills/apple-design/SKILL.md` (resolve `~` to `$HOME` or `%USERPROFILE%` first) and review DESIGN.md and EXPERIENCE.md against it. The Cuatro token contract and the portfolio's settled decisions win; report only the departures they do not settle.""",
+  """Mobile review: read `~/.claude/skills/mobile-native/SKILL.md` (resolve `~` to `$HOME` or `%USERPROFILE%` first) and review EXPERIENCE.md and the mockups for viewport, input, touch and safe-area behavior. This game is also played on phones.""",
+  """jury on the promoted mockups and, once it builds, the game itself, as evidence only: invoke the `jury` skill by name. Serve the mockups' folder, or `dist` after `npm run build`, with `node .claude/skills/jury/scripts/serve.mjs <folder> --port 4400` from the repository root, in the background; it binds 127.0.0.1. Stop the server when the run ends. Run its other scripts from `~/.cache/jury` and never rerun `npm i` there or in the project. Pass `--out` and the audit output as absolute paths under this repository's `.jury/` or `.shots/`, since a relative path lands in `~/.cache/jury`, and never point `--out` at a folder holding real images, since it deletes the `.png` files there. Report only: skip its closing offer to fix or redesign. Its scores are evidence, never a gate, because the rubric is tuned for award sites and rewards decorative motion. The game has no sign-in, so a run can cover all of it: name any state it did not reach, such as a board in mid-game or a win.""",
+]
