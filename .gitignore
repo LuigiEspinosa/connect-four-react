@@ -1,4 +1,4 @@
-# Edit at https://www.toptal.com/developers/gitignore?templates=windows,linux,macos,node,react,test
+# Edit at https://www.toptal.com/developers/gitignore?templates=windows,linux,macos,node,react
 
 ### Linux ###
 *~
@@ -123,12 +123,9 @@ web_modules/
 # Yarn Integrity file
 .yarn-integrity
 
-# dotenv environment variable files
-.env
-.env.development.local
-.env.test.local
-.env.production.local
-.env.local
+# Every env file, whatever its suffix, except the tracked template
+.env*
+!.env.example
 
 # parcel-bundler cache (https://parceljs.org/)
 .cache
@@ -201,86 +198,6 @@ psd
 thumb
 sketch
 
-### Test ###
-### Ignore all files that could be used to test your code and
-### you wouldn't want to push
-
-# Reference https://en.wikipedia.org/wiki/Metasyntactic_variable
-
-# Most common
-*foo
-*bar
-*fubar
-*foobar
-*baz
-
-# Less common
-*qux
-*quux
-*bongo
-*bazola
-*ztesch
-
-# UK, Australia
-*wibble
-*wobble
-*wubble
-*flob
-*blep
-*blah
-*boop
-*beep
-
-# Japanese
-*hoge
-*piyo
-*fuga
-*hogera
-*hogehoge
-
-# Portugal, Spain
-*fulano
-*sicrano
-*beltrano
-*mengano
-*perengano
-*zutano
-
-# France, Italy, the Netherlands
-*toto
-*titi
-*tata
-*tutu
-*pipppo
-*pluto
-*paperino
-*aap
-*noot
-*mies
-
-# Other names that would make sense
-*tests
-*testsdir
-*testsfile
-*testsfiles
-*test
-*testdir
-*testfile
-*testfiles
-*testing
-*testingdir
-*testingfile
-*testingfiles
-*temp
-*tempdir
-*tempfile
-*tempfiles
-*tmp
-*tmpdir
-*tmpfile
-*tmpfiles
-*lol
-
 ### Windows ###
 # Windows thumbnail cache files
 Thumbs.db
@@ -306,3 +223,20 @@ $RECYCLE.BIN/
 
 # Windows shortcuts
 *.lnk
+
+### Project ###
+# BMAD: only _bmad/custom/ is tracked; the rest is installer output
+_bmad/*
+!_bmad/custom/
+
+# Claude Code: project skills and personal settings stay local
+.claude/skills/
+.claude/settings.local.json
+
+# Graphify knowledge graph, rebuilt from the tree by `graphify update .` (see
+# `_bmad/custom/bmad-build.toml`). Derived output, never committed.
+/graphify-out/
+
+# Evidence written by the jury QA scripts
+.jury/
+.shots/
