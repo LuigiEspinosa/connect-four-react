@@ -18,6 +18,7 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-buildable-baseline.md`
   summary: On Windows, git silently ignores a new file in `src/assets/icon/`.
   evidence: The older rule `Icon` in `.gitignore` matches that folder where file names are not case-sensitive, so a new icon does not show in `git status`. The local build passes and the workflow then fails on the missing file. The exception `!src/assets/icon/` solved it in a scratch clone.
+  status: closed on 2026-12-31
 - source_spec: `_bmad-output/implementation-artifacts/spec-buildable-baseline.md`
   summary: `README.md` and `AGENTS.md` do not mention the Node version, the commands or the workflow.
   evidence: `README.md` holds a title and a design link. The workflow runs after a push to `main`, so `AGENTS.md` should also say what to do when a run fails.
@@ -27,6 +28,8 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-buildable-baseline.md`
   summary: pre-existing security finding, tracked privately
   evidence: tracked privately
+  status: closed on 2026-12-31
 - source_spec: `_bmad-output/implementation-artifacts/spec-buildable-baseline.md`
   summary: pre-existing security finding, tracked privately
   evidence: tracked privately
+  status: closed on 2026-12-31

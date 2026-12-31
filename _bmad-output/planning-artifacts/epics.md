@@ -251,6 +251,7 @@ What holds for every story of this epic:
 - Parts that a document marks with R2 are left out.
 - A story may leave the game unfinished, but never broken. At its end every check passes and every test runs.
 - A criterion that a machine can check gets a test. The others are looked at in a browser.
+- What a story starts in the page, such as a timer, a listener or a connection, also ends when the function that `mount` returned is called (AD-4).
 - The workflow runs only after a push, and a build session does not push. So it runs the workflow's commands on its own computer before the commit.
 - Nothing goes live by accident: the variable `DEPLOY` decides which images go out (AD-14).
 
@@ -373,7 +374,7 @@ So that a slip of the finger never ends it.
 1. **Given** a running game in any offline mode, **When** the player looks at the action row, **Then** Restart stands in the first place and Leave in the second.
 2. **Given** that row, **When** Restart or Leave is pressed, **Then** it asks "End this game?" in place, with Keep playing over the first two places and End game in the third, nothing else on the page moves, **And** the focus is on Keep playing, which is read out with the question.
 3. **Given** the open question, **When** any button is pressed within 420 ms, **Then** nothing happens, **And** a double press on Restart or Leave never ends the game.
-4. **Given** the open question, **When** Keep playing is pressed, **Then** the row is as before and the focus is back where it was, **And** when a column is pressed instead, the question closes and FR-2 decides whether the move counts.
+4. **Given** the open question, **When** Keep playing is pressed, **Then** the row is as before, the focus is back where it was and no press counts for 420 ms, so a double press does not open the question again, **And** when a column is pressed instead, the question closes and FR-2 decides whether the move counts.
 5. **Given** the question after Leave, **When** End game is pressed, **Then** the status line says "The game was left. Nobody gets a point." and "Game ended", the score is unchanged, **And** the action row offers Rematch and New game and says that the same player starts again.
 6. **Given** the question after Restart, **When** End game is pressed, **Then** a new game begins at once with an empty board, the same player starts and nobody gets a point, **And** the number of the game goes up by one.
 7. **Given** a series with wins, draws and games that were left or restarted, **When** a test plays it, **Then** only the wins and draws move the start to the other player.
@@ -410,8 +411,6 @@ So that I get a good game at any time.
 9. **Given** the three levels, **When** somebody wants to tune one, **Then** how deep it looks is one number in one place, Medium looks deeper than Easy and Hard deeper than Medium, **And** no text calls a level unbeatable.
 10. **Given** `mount(element)`, **When** the game has started, **Then** its worker is already loaded and no other file is loaded later, **And** the function that `mount` returned ends the worker.
 
-**Assumed:** EXPERIENCE.md does not say what happens to an open question when the game ends (FR-9). Here it goes away. The owner can still decide otherwise.
-
 **Not in this story:** the benchmark on a phone and the tuning of the levels (story 1.7).
 
 ### Story 1.6: The page can go live
@@ -434,7 +433,7 @@ So that I can put the game on my server without a worry.
 1. **Given** the `Dockerfile`, **When** it is built, **Then** the image holds only Caddy, its settings and the built page, **And** every base image is pinned to a digest and npm runs no install scripts.
 2. **Given** the built image, **When** a test asks it for the page, for a file and for an unknown path, **Then** every answer carries the four headers of AD-7 with `connect-src 'none'`, **And** the caching and the 404 are as AD-7 says, and Caddy writes no access log.
 3. **Given** the same image, **When** a test reads its files, **Then** it finds no inline script, no inline style and no `data:` address, **And** a person who plays a game from it, also against the computer, sees no message about the policy in the browser's console.
-4. **Given** the container rules of AD-15 and NFR-18 for the page, **When** the workflow starts the image once under all of them, **Then** the container gets healthy and serves the page.
+4. **Given** the container rules of AD-15 and NFR-18 for the page, **When** the workflow starts the image once under all of them, **Then** the container gets healthy and serves the page, before the image is pushed.
 5. **Given** a push to main, **When** the workflow runs, **Then** Biome, types, tests, 80 percent coverage of rules and computer, and `npm audit --omit=dev --audit-level=high` all have to pass before an image is pushed, **And** one run at a time goes on to the deploy.
 6. **Given** the workflow file, **When** somebody reads it, **Then** it runs only for a push to main, its token may only read except in the job that pushes the image, **And** every action from others is pinned to a full commit id.
 7. **Given** the variable `DEPLOY`, **When** it is not set, **Then** the image is pushed and nothing is deployed, **And** when it names `page`, a job with the secrets of the GitHub environment starts the deploy script with the image's name and digest.
@@ -452,7 +451,7 @@ So that it simply works when I open it.
 
 **Covers:** FR-13, FR-14, NFR-2, NFR-3, NFR-4, NFR-6, NFR-7, NFR-8, NFR-9, SM-1, SM-2, UX-DR4, UX-DR30, UX-DR31
 
-**Waits on the owner:** steps 1 to 8 of the spine's last section, one phone of the middle price range, and three testers. If nobody has time, the release stays live and the check stays open.
+**Waits on the owner:** steps 1 to 8 of the spine's last section, one phone of the middle price range, three testers, and somebody who listens to one whole game with a screen reader. If nobody has time, the release stays live and the check stays open. Two pushes fall into this story: one after step 7, which makes the first release (an empty commit if nothing else waits), and one with the tuned levels before criterion 4. The session does not push: it stops there and says so.
 
 **Read first:**
 
@@ -487,6 +486,7 @@ What holds for every story of this epic:
 - One clean session builds one story. It reads the places under "Read first" whole. Where a story and one of these documents differ, the document wins, and the session says so in its report. What a story leaves to a later one, under "Not in this story", is no such difference.
 - A story may leave online play unfinished, but never broken. At its end every check passes and every test runs, those of epic 1 too.
 - A criterion that a machine can check gets a test. The others are looked at in a browser.
+- What a story starts in the page, such as a timer, a listener or a connection, also ends when the function that `mount` returned is called (AD-4).
 - The workflow runs only after a push, and a build session does not push. So it runs the workflow's commands on its own computer before the commit.
 - Nothing goes live by accident: `DEPLOY` decides which images go out (AD-14), and `VITE_ONLINE` decides whether the page has online play (AD-5). `VITE_ONLINE` stays off for the live page until story 2.10, and `DEPLOY` stays `page` until the owner does step 13, after story 2.9.
 - Tests that need time move a clock of their own. Nobody waits 5 minutes for a test.
@@ -642,8 +642,6 @@ So that it feels as if we sat at the same screen.
 9. **Given** a finished game with both players in the room, **When** Rematch is pressed, **Then** both read their sentence, the button stays and a second press repeats the sentence, **And** when both have asked, the next game begins on both pages with the other player as starter.
 10. **Given** two browsers on one computer, **When** a whole game with a rematch is played, one side with the keyboard alone, **Then** the board never moves, not even under the longest sentence, every message is read out once, **And** the page asks the browser to keep the screen on while the game runs, where it can.
 
-**Assumed:** EXPERIENCE.md does not say what happens to an open question when the game ends (FR-9). Here it goes away. The owner can still decide otherwise.
-
 **Not in this story:** a lost connection (story 2.7). Until then it leads to Start, as the page already does.
 
 ### Story 2.6: The server holds a seat
@@ -662,8 +660,8 @@ So that a tunnel does not cost me the game.
 
 **Acceptance Criteria:**
 
-1. **Given** a running game, **When** the connection of a seat ends without `leave`, **Then** the room stays open and the other player gets a `state` with `away`, **And** the clock of the move keeps running and the player who is there can still move.
-2. **Given** a held seat, **When** its token comes in a `return` and the new token in a `confirm`, **Then** the client gets the `state` of the whole game and the other player one without `away`, **And** the old connection ends if it was still open.
+1. **Given** a running game, **When** the connection of a seat ends without `leave`, **Then** the room stays open, where until now it closed at once, and the other player gets a `state` with `away`, **And** the clock of the move keeps running and the player who is there can still move.
+2. **Given** a held seat, **When** its token comes in a `return` and the client answers the `offer` with `confirm`, **Then** the client gets the `state` of the whole game and the other player one without `away`, **And** the old connection ends if it was still open.
 3. **Given** a held seat, **When** 5 minutes pass, **Then** the room closes with `away`, the other player gets the point if a game was running, **And** a later `return` gets the same `unavailable` as any failed join. When the player who is there leaves meanwhile, the room closes at once with `left`, and the player who is away gets the point if a game was running.
 4. **Given** a creator who waits, **When** the connection is lost, **Then** the seat is held for as long as the invitation is open, **And** if a friend joins meanwhile, the game begins, the friend's `state` has `away`, and the creator's 5 minutes start at that moment.
 5. **Given** a return whose answer was lost, **When** the client tries again with its old token or with a token that still waits for its `confirm`, **Then** it gets back in, **And** once a new token is used, all others of this seat stop working, and a seat remembers at most four unused ones.
@@ -697,16 +695,14 @@ So that my friend and I can simply play on.
 
 1. **Given** a seat, **When** the page stores what it needs to come back, **Then** token and last `state` stand only in session storage, before the first `state` as AD-9 says, **And** they are gone when the page is refused, the room closes or the player leaves, and never stand in local storage, an address or a log.
 2. **Given** a held seat, **When** the tab is reloaded, **Then** Game opens at once with an empty board, "Coming back" and the label "No connection", and with the next `state` the whole game is there, **And** a new tab opens Start, and a stored token goes before a code in the address.
-3. **Given** an open connection, **When** the server is silent for 20 seconds, or a message other than `alive` has no answer for 5, **Then** the page closes it and shows the row "A connection is lost", also with the words for a creator who waits, **And** the line around a pressed column goes, and that move is never sent again.
+3. **Given** an open connection, **When** it ends without a `closed`, the server is silent for 20 seconds, or a message other than `alive` has no answer for 5, **Then** the page closes it and shows the row "A connection is lost" (until now the first case led to Start, and that test changes), also with the words for a creator who waits, **And** the line around a pressed column goes, and that move is never sent again.
 4. **Given** a lost connection, **When** the page tries to come back, **Then** it waits a random time of up to 1 second, doubles that limit after each failure up to 15 seconds and counts a try without an `offer` after 5 seconds as failed, **And** it stops when it is refused or the time of the seat is over.
-5. **Given** a return in time, **When** the `state` arrives, **Then** the page says "You are back." and what happened last, or the last minute if it has begun, a creator who still waits reads "You are back." with the sentence and headline of the waiting room, **And** a second loss right after the return works the same way.
+5. **Given** a return in time, **When** the `state` arrives, **Then** the page says "You are back." and what happened last in the game. In the last minute, of a move or of the invitation, it says only the sentence of that row, and a creator who still waits reads only "You are back." with the headline of the waiting room, **And** a second loss right after the return works the same way.
 6. **Given** a lost connection, **When** the player presses a column, **Then** nothing happens, and the only button is Leave, or New game after the end, **And** Leave asks while a game runs, works at once without the server with "You left. Friend gets the point.", also when the server does not answer it within 5 seconds, and leads a creator who waits to Start.
 7. **Given** a return that is refused or comes too late, **When** the page gives up, **Then** Start opens with "This room is not available. Check the code, or create a new room and send your friend the link." first and in focus, **And** a page older than the server says so with the sentence of the table.
 8. **Given** a friend who loses the connection and comes back, **When** the `state` arrives, **Then** the player reads both sentences of the table with the turn or the result, and the label "Friend away" as long as it lasts, **And** a player who joins while the creator is away reads the sentence for that.
 9. **Given** a phone that sleeps or shows another app, **When** the page wakes up, **Then** it sends `sync` first and takes the clock from the answer, **And** it reports a loss only if that fails.
 10. **Given** two browsers and the room server on one computer, **When** Flow 2 is played with a connection that is cut for a minute in the middle, **Then** both play on with the same board to the end, **And** a connection that ends after a `closed` is never shown as a loss.
-
-**Assumed:** the row "Back in time" in EXPERIENCE.md does not name a creator who comes back and still waits (FR-16). Criterion 5 joins it with the row "Waiting for the second player". The owner can still decide otherwise.
 
 **Not in this story:** any change to the server or to the messages.
 
@@ -757,7 +753,7 @@ So that I can put it live in a few steps, and a change of the page ends no game.
 **Acceptance Criteria:**
 
 1. **Given** `server/Dockerfile`, **When** it is built, **Then** the image holds only what the room server needs, runs without root, **And** the Go version is the one of `go.mod` and every base image is pinned to a digest.
-2. **Given** the container rules of AD-15 and NFR-18 for the room server, **When** the workflow starts the image once under all of them, **Then** it gets healthy and a test client creates and joins a room in it, **And** its own health check accepts 200 and 503.
+2. **Given** the container rules of AD-15 and NFR-18 for the room server, **When** the workflow starts the image once under all of them, **Then** it gets healthy and a test client creates and joins a room in it, **And** its own health check accepts 200 and 503. Only then is the image pushed, because one whose name is already in the registry is not started again (criterion 4).
 3. **Given** a running container with a room, **When** it is stopped, **Then** the players are told and it is gone within the 15 seconds of the compose file.
 4. **Given** a push that changes nothing in `server/`, **When** the workflow runs, **Then** it builds no new image of the room server, because the image is named after the git hash of that folder, **And** the running container is left alone.
 5. **Given** a known vulnerability in code that the server calls, a data race or a changed module checksum, **When** the workflow finds it, **Then** no image is pushed and nothing is deployed.
@@ -776,7 +772,7 @@ So that we need nothing but a link.
 
 **Covers:** FR-15, FR-16, FR-20, NFR-2, NFR-6, NFR-8, NFR-9, NFR-16, AD-5, AD-7, AD-10, AD-14, SM-1, SM-2, UX-DR30, UX-DR31
 
-**Waits on the owner:** steps 9 to 13 of the spine's last section, and three testers, two at a time. Step 14 is this story. If nobody has time, the release stays live and the check stays open.
+**Waits on the owner:** steps 9 to 13 of the spine's last section, two phones, three testers, two at a time, and somebody who listens to one whole online game with a screen reader. Step 14 is this story. If nobody has time, the release stays live and the check stays open. Two pushes fall into this story: one after step 13 and before the switch, which puts the room server live (an empty commit if nothing else waits), and one with the switch before criterion 3. The session does not push: it stops there and says so.
 
 **Read first:**
 

@@ -63,7 +63,7 @@ Short, plain, whole sentences that say what happened and what to do next: "Colum
 | R2: waiting for the second player | Copy link | Share, where the browser has a share sheet | Leave |
 | R2: game running, online | More time, in your last minute | Leave | |
 
-**The question** (FR-9). While a game runs, Restart and Leave ask once, in place: "End this game?" ([picture](mockups/game-desktop.html)), online "End this game? Friend gets the point." End game appears where no button was, so a double press never ends a game. The game goes on meanwhile. A press on a column closes the question, and FR-2 decides whether the move counts. The browser's back, reload and close do not ask: an offline game is over then. R2: while an online game runs, back asks first, like Leave, and a second press on back lets the browser go back. At any other time, back does not ask. Going back is then a lost connection (FR-20), not leaving.
+**The question** (FR-9). While a game runs, Restart and Leave ask once, in place: "End this game?" ([picture](mockups/game-desktop.html)), online "End this game? Friend gets the point." End game appears where no button was, so a double press never ends a game. The game goes on meanwhile. A press on a column closes the question, and FR-2 decides whether the move counts. When the game ends meanwhile, the question goes away and the end shows as always. The browser's back, reload and close do not ask: an offline game is over then. R2: while an online game runs, back asks first, like Leave, and a second press on back lets the browser go back. At any other time, back does not ask. Going back is then a lost connection (FR-20), not leaving.
 
 ## One Move
 
@@ -71,7 +71,7 @@ Short, plain, whole sentences that say what happened and what to do next: "Colum
 2. Then board, score, turn and status line change together.
 3. The computer's disc starts to fall half a second to one second later (FR-13).
 
-While a disc falls, a press does nothing. With reduced motion, the same applies for 420 ms after each move (FR-2). It also applies in the first 420 ms of a screen or a game, and for 420 ms after the question opens or a game ends. So a double press counts once. A key that is held down is one press.
+While a disc falls, a press does nothing. With reduced motion, the same applies for 420 ms after each move (FR-2). It also applies in the first 420 ms of a screen or a game, and for 420 ms after the question opens, after Keep playing, or after a game ends. So a double press counts once. A key that is held down is one press.
 
 R2: online, the disc falls when the server has accepted the move, so both pages show the same board (NFR-10). Until then the column keeps its line, and another press on a column does nothing. If the connection is lost first, the line goes and the move is not sent again. After the return, the board shows what counted.
 
@@ -114,7 +114,7 @@ R2, on Game. Where a slash stands, each player reads one of the two:
 | More time | "You have 5 more minutes." / "Friend took 5 more minutes." | the turn |
 | Time is up (FR-19) | "Your time ran out. Friend gets the point." / "Friend’s time ran out. You get the point." | "Game ended" |
 | A connection is lost (FR-20) | "You lost the connection. Your seat is held for up to 5 minutes.", or, if the second player has not joined yet, "You lost the connection. The invitation stays open." / "Friend lost the connection. The seat is held for up to 5 minutes." | "Coming back" / the turn or the result |
-| Back in time | "You are back.", then what happened last, such as "Friend played column 3." / "Friend is back." | the turn or the result |
+| Back in time | "You are back.", then what happened last in the game, such as "Friend played column 3." In the last minute only the sentence of that row, and for a creator who still waits only "You are back." / "Friend is back." | the turn, the result or "Waiting for Friend" |
 | The room closes during a game (FR-20, FR-21, FR-23, NFR-14) | "Friend did not come back. You get the point.", "Friend left. You get the point.", "You left. Friend gets the point.", "The game server restarted. Nobody gets a point." or "Something went wrong in this room. Nobody gets a point." | "Game ended" |
 | The room closes while no game runs (FR-16, NFR-15) | The same reasons without the point, "Nobody used the invitation in 10 minutes." or "This room was open for too long." | "Room closed" |
 | Rematch (FR-22). The button stays, and a second press repeats the sentence | "You asked for a rematch. Friend has to agree." / "Friend asks for a rematch." | the result |

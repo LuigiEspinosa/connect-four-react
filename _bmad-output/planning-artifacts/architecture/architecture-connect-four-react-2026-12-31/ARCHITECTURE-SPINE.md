@@ -131,7 +131,7 @@ There is no test server. On the developer's computer, Vite passes `/play` on to 
 
 - **Binds:** FR-19, FR-20, FR-23, NFR-12, NFR-15
 - **Prevents:** seats lost by a hidden tab, and clocks that differ between two devices.
-- **Rule:** The server sends `alive`, and the page answers at once from its message handler, never by a timer. Each side counts the connection as lost after 20 seconds without a message, the page also when one of its messages, `alive` aside, has no answer after 5. Whoever counts it as lost closes it. A connection that ends after a `state` with `closed` is no loss, even while that `state` waits for a landing. A page that wakes up sends `sync`. After a loss it waits a random time of up to 1 second, doubles that limit after each failure up to 15 seconds, and sends `return`, until it is refused or `hold` is over. A try without an `offer` after 5 seconds has failed, also when the connection does not open. It never sends a move again. Times in messages are milliseconds left, measured by the server.
+- **Rule:** The server sends `alive`, and the page answers at once from its message handler, never by a timer. Each side counts the connection as lost after 20 seconds without a message, the page also when one of its messages, `alive` aside, has no answer after 5. Whoever counts it as lost closes it. A connection that ends after a `state` with `closed` is no loss, even while that `state` waits for a landing. A page that wakes up sends `sync`. After a loss it waits a random time of up to 1 second, doubles that limit after each failure up to 15 seconds, and sends `return`, until it is refused or `hold` is over. A try without an `offer` after 5 seconds has failed, also when the connection does not open. It never sends a move again. Times in messages are milliseconds left, measured by the server. The page counts them down itself, and so it also notices the last minute.
 
 ### AD-11: One lock per room, due times first (R2)
 
@@ -143,7 +143,7 @@ There is no test server. On the developer's computer, Vite passes `/play` on to 
 
 - **Binds:** FR-15, FR-17, NFR-11, NFR-13, NFR-15, NFR-16
 - **Prevents:** limits that count the proxy instead of the player, and a check that two stories leave to each other.
-- **Rule:** Before a connection opens, the server checks the path, the `Origin` by its own exact comparison, the player's address and the connection limits, in this order. The address comes from Cloudflare's `CF-Connecting-IP`, and only from a peer in the configured network of the proxy. Without it, the connection is refused. Without a valid origin and proxy network in its settings, the server does not start, and no setting turns a check off. When the server is full or a limit for rooms or joins is reached, `create` gets `full` and `join` gets `unavailable`. A `return` with a good token never gets `refused`: above the total, a reserve of places serves it alone. For the page, a connection turned away before it opens is one failed try (AD-10). Every limit is a setting with the default of the table below, and has a test. The page knows the rows "Sign of life" and "Move, seat, invitation" too, so these change only on both sides.
+- **Rule:** Before a connection opens, the server checks the path, the `Origin` by its own exact comparison, the player's address and the connection limits, in this order. The address comes from Cloudflare's `CF-Connecting-IP`, and only from a peer in the configured network of the proxy. Without it, the connection is refused. Without a valid origin and proxy network in its settings, the server does not start, and no setting turns a check off. When the server is full or a limit for rooms or joins is reached, `create` gets `full` and `join` gets `unavailable`. A `return` with a good token never gets `refused`: above the total, a reserve of places serves it alone, and gives `create` and `join` these same answers. When the reserve is full too, a connection is refused before it opens. For the page, a connection turned away before it opens is one failed try (AD-10). Every limit is a setting with the default of the table below, and has a test. The page knows the rows "Sign of life" and "Move, seat, invitation" too, so these change only on both sides.
 
 ### AD-13: What the server tells about itself (R2)
 
@@ -155,7 +155,7 @@ There is no test server. On the developer's computer, Vite passes `/play` on to 
 
 - **Binds:** NFR-6, NFR-9, NFR-10, NFR-14, NFR-18
 - **Prevents:** a release around the checks, and games that end because only the page changed.
-- **Rule:** Every push to main runs all checks, builds the images, starts each new one once under the rules of AD-15, then deploys, the room server before the page, one run at a time.
+- **Rule:** Every push to main runs all checks, builds the images, starts each new one once under the rules of AD-15, pushes only what got healthy, then deploys, the room server before the page, one run at a time.
   - Page: Biome, types, tests, 80 percent coverage of rules and computer, `npm audit --omit=dev --audit-level=high`.
   - R2, server: `go vet`, tests with the race detector, 80 percent coverage, a short fuzz run, `go mod verify`, `govulncheck`.
   - Both rules: the boards of NFR-10 in `shared/boards.json`.
@@ -291,7 +291,7 @@ The first story moves the page to these versions, in the order of research.md. B
 
 ## What the owner has to do
 
-In this order. The stories write the exact steps.
+In this order. Stories 1.6 and 2.9 write the steps into `ops/README.md`. For a step in the hub they name the setting and the check.
 
 **Release 1, before the first deploy**
 
