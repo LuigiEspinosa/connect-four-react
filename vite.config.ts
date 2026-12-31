@@ -12,5 +12,7 @@ export default defineConfig({
     setupFiles: "./src/setupTests.ts",
     // Project-level Claude skills ship their own tests: never collect them.
     exclude: [...configDefaults.exclude, ".claude/**"],
+    // Files without tests still count.
+    coverage: { include: ["src/**/*.{ts,tsx}"] },
   },
 });
