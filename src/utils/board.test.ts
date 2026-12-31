@@ -63,7 +63,11 @@ describe("checkWinner", () => {
         for (const missing of line) {
           const three = line.filter((cell) => cell !== missing);
           for (const player of PLAYERS) {
-            expect(checkWinner(boardWith(three, player)), `${three}`).toBe(0);
+            const board = boardWith(three, player);
+            expect(checkWinner(board), `${three}`).toBe(0);
+            // The other player's disc in that cell blocks the line.
+            board[missing[0]][missing[1]] = player === 1 ? 2 : 1;
+            expect(checkWinner(board), `${three}`).toBe(0);
           }
         }
       }
