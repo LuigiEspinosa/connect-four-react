@@ -1,0 +1,373 @@
+/* Find Four, the look of the four pictures.
+ * Colors, type, space, strokes and shapes come from tokens.css (Cuatro contract v2.0.0).
+ * The game's own numbers are few, and DESIGN.md explains them: the size of a disc in its
+ * cell, the thickness of the ring, and the largest and smallest cell.
+ */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  color-scheme: dark;
+  background: var(--token-bg);
+  color: var(--token-text);
+  font: var(--w-regular) var(--t-base) / var(--lh-body) var(--f-body);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  overscroll-behavior: none; /* pulling the page down must not reload it, that would end a game */
+}
+
+/* A quick second tap never zooms, a tap leaves no flash, a long press selects no label. */
+.game, .start { touch-action: manipulation; }
+
+button {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+html, body { overflow-x: clip; }
+body, h1, h2, p, dl, dd { margin: 0; }
+
+.sr {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The three looks: one circle, three line widths ------------------------------------ */
+
+.disc {
+  display: inline-block;
+  flex: none;
+  inline-size: var(--slot);
+  block-size: var(--slot);
+  border: var(--stroke-boundary) solid var(--token-border-interactive);
+  border-radius: var(--r-pill);
+  background: var(--token-bg);
+  vertical-align: middle;
+}
+
+.disc.ring  { border: calc(var(--slot) * 0.22) solid var(--token-text); }
+.disc.solid { border: calc(var(--slot) * 0.5) solid var(--token-text); background: var(--token-text); }
+
+.disc.four {
+  outline: var(--stroke-emphasis) solid var(--token-accent);
+  outline-offset: var(--stroke-emphasis);
+}
+
+/* High contrast mode drops backgrounds and keeps borders, so the three looks survive it. */
+@media (forced-colors: active) {
+  .disc.solid { background: CanvasText; }
+}
+
+/* Name and icon --------------------------------------------------------------------- */
+
+.icon { display: block; flex: none; }
+
+.label {
+  color: var(--token-text-secondary);
+  font: var(--w-regular) var(--t-2xs) / var(--lh-label) var(--f-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tr-meta);
+  text-transform: uppercase;
+}
+
+/* Buttons: one row of three equal columns, everywhere ------------------------------- */
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--s-xs);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: var(--tap);
+  min-block-size: var(--tap);
+  padding: 0;
+  border: var(--stroke-boundary) solid var(--token-border-interactive);
+  border-radius: var(--r-none);
+  background: none;
+  color: var(--token-text);
+  font: var(--w-regular) var(--t-2xs) / var(--lh-label) var(--f-mono);
+  letter-spacing: var(--tr-meta);
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.btn.two { grid-column: span 2; }
+.btn.all { grid-column: 1 / -1; }
+
+.btn:focus-visible, h1:focus-visible {
+  outline: var(--stroke-focus) solid var(--token-focus);
+  outline-offset: var(--focus-offset);
+}
+
+/* Game ------------------------------------------------------------------------------ */
+
+.game {
+  --cell-max: 5rem;
+  --strip: 1.75rem;
+  --foot: 0.375rem;
+  /* Everything on the screen except the six rows, so that the rows can take the rest. */
+  --rest: 19.125rem;
+  --col: min(100cqi / 7, var(--cell-max));
+  --cell: clamp(2rem, (100svh - var(--rest)) / 6, var(--col));
+  container-type: inline-size;
+  max-inline-size: calc(7 * 5rem + 2 * var(--page-pad));
+  margin-inline: auto;
+  padding: var(--s-sm) var(--page-pad) var(--s-md);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  block-size: 1.75rem;
+}
+
+.mark {
+  display: flex;
+  align-items: center;
+  gap: var(--s-xs);
+  font: var(--w-black) var(--t-md) / 1 var(--f-display);
+  font-stretch: 75%;
+  letter-spacing: var(--tr-name);
+  text-transform: uppercase;
+}
+
+.mark .icon { inline-size: 1.25rem; }
+
+.score {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-lg);
+  margin-block-start: var(--s-sm);
+}
+
+.score::before {
+  content: ":";
+  content: ":" / ""; /* silent, where the browser knows how */
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  color: var(--token-text-secondary);
+  font: var(--w-regular) var(--t-lg) / 1 var(--f-mono);
+  translate: 0 -0.1em;
+}
+
+.score > div {
+  --slot: 1rem;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  block-size: 2.75rem;
+}
+
+.score > div:last-child, .score > div:last-child dt { flex-direction: row-reverse; }
+
+.score > div::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  border-block-end: var(--stroke-hair) solid var(--token-border);
+}
+
+.score > .turn::after { border-block-end: var(--stroke-emphasis) solid var(--token-accent); }
+
+.score dt { display: flex; align-items: center; gap: var(--s-xs); font-size: var(--t-sm); }
+.score .turn dt { color: var(--token-text); }
+
+.score dd {
+  font: var(--w-regular) var(--t-lg) / 1 var(--f-mono);
+  font-variant-numeric: tabular-nums;
+  translate: 0 -0.1em; /* the face sits a little low in its line */
+}
+
+.status {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-block-size: 3.5rem;
+  margin-block-start: var(--s-sm);
+}
+
+.status span { color: var(--token-text-secondary); }
+
+.status strong {
+  font: var(--w-bold) var(--t-lg) / var(--lh-heading) var(--f-display);
+  font-stretch: 85%;
+  letter-spacing: var(--tr-name);
+  text-transform: uppercase;
+}
+
+.plate {
+  --slot: calc(min(var(--col), var(--cell)) * 0.74);
+  inline-size: calc(7 * var(--col));
+  margin: var(--s-sm) auto 0;
+  padding-block-end: var(--foot);
+  background: var(--token-bg-raised);
+}
+
+.plate table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.plate th { position: relative; block-size: var(--strip); padding: 0; }
+.plate td { block-size: var(--cell); padding: 0; line-height: 0; text-align: center; }
+
+.col {
+  inline-size: 100%;
+  block-size: var(--strip);
+  padding: 0;
+  border: 0;
+  background: none;
+  outline: none; /* replaced by the line on ::after */
+  color: var(--token-text-secondary);
+  font: var(--w-regular) var(--t-sm) / var(--lh-label) var(--f-mono);
+  cursor: pointer;
+}
+
+/* The whole column is the target. */
+.col::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  block-size: calc(var(--strip) + 6 * var(--cell) + var(--foot));
+}
+
+/* The line for hover and for focus. Its outer edge is the edge of the column, so that it
+   never touches a disc of the column beside it. */
+.col::after {
+  --in: calc(var(--focus-offset) + var(--stroke-focus));
+  content: "";
+  position: absolute;
+  inset: var(--in) var(--in) auto;
+  block-size: calc(var(--strip) + 6 * var(--cell) + var(--foot) - 2 * var(--in));
+  border-radius: var(--r-hair);
+  outline-offset: var(--focus-offset);
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover { border-color: var(--token-accent-hover); }
+  .col:hover::after { outline: var(--stroke-hair) solid var(--token-accent-hover); }
+}
+
+/* A finger sees the same line as a mouse, so that it can still slide away. */
+.btn:active { border-color: var(--token-accent-hover); }
+.col:active::after { outline: var(--stroke-hair) solid var(--token-accent-hover); }
+
+/* .is-focus draws the keyboard's state in a picture that nobody can press. */
+.col:focus-visible::after,
+.col.is-focus::after { outline: var(--stroke-focus) solid var(--token-focus); }
+
+.acts { margin-block-start: var(--s-xs); }
+
+.line {
+  min-block-size: 1.5rem;
+  margin-block-end: var(--s-2xs);
+  font-size: var(--t-sm);
+  color: var(--token-text-secondary);
+}
+
+.line.ask { color: var(--token-text); }
+
+/* Wider than high, and wide enough for seven columns and the panel: a phone held sideways,
+   and a desktop. The plate stands on the left and takes the height, the rest stands beside
+   it. Anything narrower, such as a desktop zoomed to 400%, keeps the upright layout. */
+@media (orientation: landscape) and (min-width: 38.5rem) {
+  .stage { display: grid; align-content: center; min-block-size: 100svh; }
+  .game {
+    --gap: clamp(1rem, 4vw, 4rem);
+    --edge: clamp(0.5rem, 5svh, 4rem);
+    --panel: clamp(15rem, 26vw, 20rem);
+    --cell: clamp(2rem, min((100svh - 2 * var(--edge) - var(--strip) - var(--foot)) / 6, (100cqi - var(--panel) - var(--gap)) / 7), var(--cell-max));
+    --col: max(var(--tap), var(--cell));
+    display: grid;
+    grid-template-columns: auto minmax(0, var(--panel));
+    grid-template-rows: auto auto auto 1fr;
+    grid-template-areas: "plate head" "plate score" "plate status" "plate acts";
+    column-gap: var(--gap);
+    justify-content: center;
+    inline-size: 100%;
+    max-inline-size: none;
+    padding-block: var(--edge);
+  }
+  .head { grid-area: head; }
+  .score { grid-area: score; }
+  .status { grid-area: status; }
+  .plate { grid-area: plate; margin: 0; }
+  .acts { grid-area: acts; align-self: end; margin: 0; }
+}
+
+/* A phone held sideways has a narrow panel: one step smaller, the longest name and two-digit
+   points still fit on one line. */
+@media (orientation: landscape) and (min-width: 38.5rem) and (max-height: 559.98px) {
+  .score dt { font-size: var(--t-2xs); }
+  .score dd, .score::before { font-size: var(--t-md); }
+}
+
+/* In a panel narrower than 18rem a sentence can take two lines. Its room is there before. */
+@media (orientation: landscape) and (min-width: 38.5rem) and (max-width: 69.2rem) {
+  .status { min-block-size: 5.375rem; }
+}
+
+/* Room to breathe on a desktop. */
+@media (orientation: landscape) and (min-width: 38.5rem) and (min-height: 560px) {
+  .score { margin-block-start: var(--s-xl); }
+  .status { margin-block-start: var(--s-xl); }
+  .status strong, .mark { font-size: var(--t-xl); }
+  .mark .icon { inline-size: 1.75rem; }
+}
+
+/* Start ----------------------------------------------------------------------------- */
+
+.start {
+  max-inline-size: calc(26rem + 2 * var(--page-pad));
+  margin-inline: auto;
+  padding: var(--s-xl) var(--page-pad);
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  font: var(--w-black) var(--t-display) / var(--lh-display) var(--f-display);
+  letter-spacing: var(--tr-display);
+  text-transform: uppercase;
+}
+
+.name span { display: block; }
+.name .icon { inline-size: 1.7em; }
+
+.rule { max-inline-size: var(--measure); margin-block-start: var(--s-lg); }
+
+.mode {
+  margin-block-start: var(--s-lg);
+  padding-block-start: var(--s-lg);
+  border-block-start: var(--stroke-hair) solid var(--token-border);
+}
+
+.mode h2 {
+  font: var(--w-bold) var(--t-md) / var(--lh-heading) var(--f-display);
+  font-stretch: 85%;
+  letter-spacing: var(--tr-heading);
+  text-transform: uppercase;
+}
+
+.mode p {
+  margin-block: var(--s-2xs) var(--s-sm);
+  font-size: var(--t-sm);
+  color: var(--token-text-secondary);
+}

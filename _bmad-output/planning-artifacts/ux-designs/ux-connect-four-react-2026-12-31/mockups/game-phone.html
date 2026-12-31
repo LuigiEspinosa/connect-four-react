@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find Four, picture: a game on a phone</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="pictures.css">
+</head>
+<body class="stage">
+<!-- Picture 1. Release 1, against the computer, 16 discs. The keyboard focus is still on column 6, the last move of the player. -->
+<main class="game">
+<header class="head"><h1 class="mark" tabindex="-1"><svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><g fill="currentColor"><circle cx="8" cy="8" r="7"/><circle cx="24" cy="24" r="7"/></g><g fill="none" stroke="currentColor" stroke-width="3"><circle cx="24" cy="8" r="5.5"/><circle cx="8" cy="24" r="5.5"/></g></svg>Find Four</h1><p class="label">Easy</p></header>
+<dl class="score">
+<div class="turn"><dt class="label"><i class="disc solid"></i>You<span class="sr">, solid discs</span></dt><dd>0</dd></div>
+<div><dt class="label"><i class="disc ring"></i>Computer<span class="sr">, rings</span></dt><dd>0</dd></div>
+</dl>
+<p class="status" role="status"><span>Computer played column 4.</span> <strong>Your turn</strong></p>
+<div class="plate">
+<table>
+<caption class="sr">Board</caption>
+<thead><tr><th scope="col"><button class="col" type="button" aria-label="Column 1">1</button></th><th scope="col"><button class="col" type="button" aria-label="Column 2">2</button></th><th scope="col"><button class="col" type="button" aria-label="Column 3">3</button></th><th scope="col"><button class="col" type="button" aria-label="Column 4">4</button></th><th scope="col"><button class="col" type="button" aria-label="Column 5">5</button></th><th scope="col"><button class="col is-focus" type="button" aria-label="Column 6">6</button></th><th scope="col"><button class="col" type="button" aria-label="Column 7">7</button></th></tr></thead>
+<tbody>
+<tr><td><i class="disc"></i><span class="sr">empty</span></td><td><i class="disc"></i><span class="sr">empty</span></td><td><i class="disc"></i><span class="sr">empty</span></td><td><i class="disc"></i><span class="sr">empty</span></td><td><i class="disc"></i><span class="sr">empty</span></td><td><i class="disc"></i><span class="sr">empty</span></td><td><i class="disc"></i><span class="sr">empty</span></td></tr>
+<tr><td><i class="disc"></i><span class="sr">empty</span></td><td><i class="disc"></i><span class="sr">empty</span></td><td><i class="disc"></i><span class="sr">empty</span></td><td><i class="disc"></i><span class="sr">empty</span></td><td><i class="disc"></i><span class="sr">empty</span></td><td><i class="disc"></i><span class="sr">empty</span></td><td><i class="disc"></i><span class="sr">empty</span></td></tr>
+<tr><td><i class="disc"></i><span class="sr">empty</span></td><td><i class="disc"></i><span class="sr">empty</span></td><td><i class="disc"></i><span class="sr">empty</span></td><td><i class="disc"></i><span class="sr">empty</span></td><td><i class="disc ring"></i><span class="sr">Computer</span></td><td><i class="disc"></i><span class="sr">empty</span></td><td><i class="disc"></i><span class="sr">empty</span></td></tr>
+<tr><td><i class="disc"></i><span class="sr">empty</span></td><td><i class="disc"></i><span class="sr">empty</span></td><td><i class="disc"></i><span class="sr">empty</span></td><td><i class="disc ring"></i><span class="sr">Computer</span></td><td><i class="disc solid"></i><span class="sr">You</span></td><td><i class="disc solid"></i><span class="sr">You</span></td><td><i class="disc"></i><span class="sr">empty</span></td></tr>
+<tr><td><i class="disc"></i><span class="sr">empty</span></td><td><i class="disc ring"></i><span class="sr">Computer</span></td><td><i class="disc solid"></i><span class="sr">You</span></td><td><i class="disc ring"></i><span class="sr">Computer</span></td><td><i class="disc ring"></i><span class="sr">Computer</span></td><td><i class="disc solid"></i><span class="sr">You</span></td><td><i class="disc ring"></i><span class="sr">Computer</span></td></tr>
+<tr><td><i class="disc"></i><span class="sr">empty</span></td><td><i class="disc solid"></i><span class="sr">You</span></td><td><i class="disc ring"></i><span class="sr">Computer</span></td><td><i class="disc solid"></i><span class="sr">You</span></td><td><i class="disc solid"></i><span class="sr">You</span></td><td><i class="disc ring"></i><span class="sr">Computer</span></td><td><i class="disc solid"></i><span class="sr">You</span></td></tr>
+</tbody>
+</table>
+</div>
+<div class="acts"><p class="line" id="line"></p><div class="row"><button class="btn" type="button">Restart</button><button class="btn" type="button">Leave</button></div></div>
+</main>
+</body>
+</html>

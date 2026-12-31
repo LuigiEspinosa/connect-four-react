@@ -1,0 +1,35 @@
+# Mobile review: Find Four UX
+
+2026-12-31. [EXPERIENCE.md](EXPERIENCE.md), [DESIGN.md](DESIGN.md) and the pictures, against the mobile-native lens and the PRD. Measured in headless Edge at 22 phone sizes, not on a phone. What the local guides do not say about phones is general knowledge, and the list at the end tests it. R1 and R2 are the releases.
+
+## Verdict
+
+Release 1 is sound on phones: it fits, every touch hits its column, and findings 5 and 6 are quick to close. Release 2 has two serious gaps: nothing says what happens when a player goes back to the chat, or when the network dies without a sign, and both can cost the game.
+
+## Findings
+
+None is critical. Places are in EXPERIENCE.md, unless another file is named.
+
+1. **High, R2: a look at the chat can cost the seat.** "Without a connection": only the same tab comes back (NFR-12), but no text says so. On Android, Back (key or swipe) closes a tab that a messenger opened; a messenger's own browser closes the page with it. A creator who returns through the link in the chat gets a second page, where Join takes the friend's seat. Fix: both online groups on Start end with "Keep this page open while you play." The waiting sentence is "Send the link or the code, then come back to this page.", after Copy link "The link is copied. Send it, then come back to this page." **Needs the owner:** Back without a question (default 7) can end an online game. Recommendation: online, Back first asks the question in place, like Leave. Offline it stays as decided.
+2. **High, R2: a connection can die without a sign.** Flow 2, step 3, and "Sending your move." In a tunnel, between Wi-Fi and mobile data, or after a sleep, a browser can report nothing for minutes, and the clock runs. Fix, in "Without a connection": "The page counts it as lost when a move has no answer for 5 seconds, or when the server is silent for 20. When the player looks at it again or the network returns, it checks at once and takes the clock from the answer." The architecture step sets the numbers, and a sign of life that the page can see.
+3. **Medium, R2: phones lock after 30 seconds to a minute, a move has 5.** "A connection is lost": the page then sleeps, on an iPhone almost at once. The friend reads "Friend lost the connection.", and whoever unlocks reads "Your seat is held for 5 minutes.", though some of them are gone. Fix: a page that wakes up tries first and speaks only if that fails; "for up to 5 minutes"; after "You are back." comes whatever was missed, the warning of the last minute included. **Needs the owner:** during an online game the page keeps the screen on, where the browser can (Chrome, Safari 16.4, Firefox 126). Recommendation: yes. It asks for no permission, and the clock limits it.
+4. **Medium, R2: the creator comes back from the messenger to wrong words.** Both R2 tables: "The invitation is open for 10 minutes." still stands there after eight. After ten, the person who made the room reads "Ask your friend for a new one", and on an iPhone SE does not even see it, because no group was pressed and the group Online begins at 514 of 548px. Fix: "The invitation is open until 14:35."; "This room is not available. You or your friend can create a new one, or pick another game."; after a failed return it stands first on Start, in the place of Your invitation. While waiting, a lost connection reads "You lost the connection. The invitation stays open.", without the 5 minutes, which are wrong there (FR-16).
+5. **Medium, R1 and R2: a finger gets no answer until the disc falls.** DESIGN, Button and Column button, has no word about pressing, pictures.css no `:active`. The browser's flash is off and hover is for a mouse, both rightly. But columns are 46 to 55px wide without a gap, nothing can be undone, and online the disc waits for the server. Fix, in DESIGN: "Pressing shows the line of hover, also under a finger, and online until the server answers." So a player sees the column before lifting the finger, and can slide away. The hub's own rule agrees: every hover signal is reachable by tap.
+6. **Medium, R1: the rule against pulling down is missing where a builder copies.** EXPERIENCE has it, DESIGN's "The page around the game" and pictures.css do not. A pull on the board then reloads the page on Android and iPhone, and the game is over. Fix: add "and `overscroll-behavior: none` on `html`" to DESIGN's list.
+7. **Medium, R2: closing the share sheet has no row.** "R2, on Game": browsers report it as an error, so a builder may show a failure to a player who only closed the sheet. Fix, one row for Share: nothing is said after sending or closing; if the browser refuses, "The link could not be shared. Use Copy link or the code."
+8. **Medium, R2: the code field does not expect a link.** "Code field": people copy the whole message out of the chat, and a field for six characters keeps "https:" of it. Fix: "A pasted link, or a message that holds it, counts as its code", without `maxlength`, and with `autocapitalize="characters"`, `autocorrect="off"`, `spellcheck="false"`, `enterkeyhint="go"`. Messages stand above the field, because the keyboard covers what is below it.
+9. **Low, R1:**
+   - "One Move": New game leads to Start. At 360 by 512 to 536px, Two players then lies under the finger, and a double tap starts a game. Fix: "in the first 420 ms of a game or of Start".
+   - pictures.css: `touch-action: manipulation` on buttons only. A double tap beside them can zoom on an iPhone. Fix: set it on the game's own element.
+   - "State Patterns" is silent about sleep. Fix: "A page that the phone put to sleep goes on where it was. If the phone has closed it, the offline game is over, as after a reload."
+
+**Checked and right:** `100svh`: nothing moves when the bars hide, nothing is cut when they show. The game fits from 498px of height upright and 251px sideways (R2: 524 and 278), so the promised 530 and 280 hold; only an iPhone SE with enlarged display and a 360 by 640 phone with on-screen keys have to scroll. All 336 test touches hit their column. By its CSS, the layout keeps everything when the phone is turned or the keyboard opens. Also notch, hover, flash, labels, zoom, text size, 16px field, theme color, double tap on a column, spacing, thumb reach, a refused Copy link, seat, clock and return (FR-16, FR-19, FR-20, NFR-12), and every other row of the lens's two tables.
+
+## Only a real phone can show
+
+- iPhone SE and an iPhone with a notch: the visible height, upright and sideways, with several tabs open.
+- iPhone and Android: pulling down on the board, a double tap beside a button, the pressed line, and no focus line after a tap on Easy or Leave.
+- iPhone: after Go on the keyboard, the game stands at its top.
+- Android: Back in a tab that a messenger opened. Both: the game in a messenger's own browser, with Share and Copy link.
+- Online: locked for one and for six minutes, airplane mode, Wi-Fi off in the middle of a move, the camera open until the phone closes the page. Is the seat still there?
+- The screen that stays on, also in power saving mode.

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find Four, the four pictures</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="pictures.css">
+<style>
+  /* Each picture is a page that fits itself to the window. The frames give it a phone or a desktop. */
+  html { background: var(--token-bg-raised-2); }
+  body { padding: var(--s-lg); }
+  .sheet { display: flex; flex-wrap: wrap; gap: var(--s-xl) var(--s-lg); }
+  figure { margin: 0; }
+  figcaption { max-inline-size: 22rem; margin-block-end: var(--s-xs); font-size: var(--t-sm); }
+  figcaption a { color: inherit; text-decoration: var(--stroke-emphasis) underline var(--token-accent); text-underline-offset: 0.25em; }
+  iframe { display: block; border: 0; }
+  .phone iframe { inline-size: 360px; block-size: 640px; }
+  .desktop { --size: 0.75; }
+  .desktop figcaption { max-inline-size: calc(1280px * var(--size)); }
+  .desktop div { inline-size: calc(1280px * var(--size)); block-size: calc(720px * var(--size)); overflow: hidden; }
+  .desktop iframe { inline-size: 1280px; block-size: 720px; scale: var(--size); transform-origin: 0 0; }
+  @media (max-width: 1010px) { .desktop { --size: 0.5; } }
+  @media (max-width: 690px) { .desktop { --size: 0.28; } }
+</style>
+</head>
+<body>
+<h1 class="sr">Find Four, the four pictures</h1>
+<div class="sheet">
+<figure class="phone"><figcaption>1. <a href="game-phone.html">Game on a phone</a>. Your turn. The keyboard focus is on column 6.</figcaption><iframe src="game-phone.html" title="Game on a phone"></iframe></figure>
+<figure class="phone"><figcaption>2. <a href="game-phone-won.html">Game on a phone, won</a>. The same game, one move later.</figcaption><iframe src="game-phone-won.html" title="Game on a phone, won"></iframe></figure>
+<figure class="phone"><figcaption>3. <a href="start-phone.html">Start on a phone</a>. One press starts a game.</figcaption><iframe src="start-phone.html" title="Start on a phone"></iframe></figure>
+<figure class="desktop"><figcaption>4. <a href="game-desktop.html">Game on a desktop</a>. Two players. Somebody has just pressed Leave, so the question stands in its place.</figcaption><div><iframe src="game-desktop.html" title="Game on a desktop"></iframe></div></figure>
+</div>
+</body>
+</html>
