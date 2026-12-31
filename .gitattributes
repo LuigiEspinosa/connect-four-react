@@ -1,0 +1,2 @@
+# Unix line endings on every system, so that scripts and tools read the same file everywhere.
+* text=auto eol=lf
