@@ -75,7 +75,7 @@ export function checkWinner(board: Board): 0 | Player {
   }
 
   // Diagonal ↗
-  for (let r = 3; r <= rows; r++) {
+  for (let r = 3; r < rows; r++) {
     for (let c = 0; c <= cols - 4; c++) {
       const v = board[r][c] as Cell;
       if (
