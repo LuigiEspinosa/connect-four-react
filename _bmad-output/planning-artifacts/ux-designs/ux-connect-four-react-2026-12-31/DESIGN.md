@@ -36,7 +36,7 @@ spacing:
   column-max: 5rem
   column-min: 44px # --tap
   row-min: 2rem
-  panel: clamp(15rem, 26vw, 20rem)
+  panel: clamp(15rem, 26cqi, 20rem) # cqi: a share of the element that the game stands in. The pictures use vw, because they fill the window
 components:
   board: { background: '{colors.bg-raised}', radius: '{rounded.none}' }
   slot: { background: '{colors.bg}', border: '1px solid {colors.border-interactive}', radius: '{rounded.pill}' }
@@ -102,8 +102,9 @@ On a desktop, `name-small` and `headline` grow to `--t-xl`. On a phone held side
 ## Layout & Spacing
 
 - **The board takes the remaining space.** A column is a seventh of the board's width, up to `{spacing.column-max}`. A row is as high as a column is wide, and lower on a low screen, down to `{spacing.row-min}`, so that board and buttons fit without scrolling. A disc is 74% of the shorter side of its cell.
-- **Upright:** everything stands in one column, inside the page padding.
-- **Wider than high:** the board stands on the left and the rest beside it, in a panel of `{spacing.panel}`. In this layout, a column is never narrower than `{spacing.column-min}`.
+- **Start:** one column on every screen, centered, and never wider than 26rem without its padding.
+- **Game, upright:** everything stands in one column, inside the page padding.
+- **Game, wider than high:** the board stands on the left and the rest beside it, in a panel of `{spacing.panel}`. In this layout, a column is never narrower than `{spacing.column-min}`. Below 560px of height this counts as a phone held sideways, from 560px on as a desktop.
 - **Buttons** stand in rows of three equal columns, on both screens. A button takes one, two or all three of them.
 - **The board never moves.** The status line always keeps room for its longest sentence and its headline: 3.5rem. Where that sentence takes two lines, the status line keeps 5.125rem upright and 5.375rem beside the board. This happens in a panel narrower than 18rem and, R2, in every online game. The action row always keeps room for its line and one row of buttons.
 - **Space is uneven on purpose:** little between score, status line and board, which are read together, and much between the groups on Start.
@@ -133,7 +134,7 @@ Corners are square, `{rounded.none}`. `{rounded.pill}` is this game's one except
 | **Disc** | One circle with three line widths. An empty **slot** has 1px, a **ring** 22% of its width, a **solid disc** 50%, which fills it. A **winning disc** gets an outline of 2px in `{colors.accent}`, 2px away. Because all of them are borders and outlines, they also hold in high contrast mode |
 | **Action row** | One line in `sentence-small`, below it one row of buttons. A hint is `{colors.text-secondary}`, a question `{colors.text}` |
 | **Clock**, R2 | `number` in `{colors.text}`, at the right end of the headline's line. The last minute changes neither its color nor its size: a sentence and a button say it |
-| **Room code**, R2 | Stands in the place of the score while the creator waits: the label "Room code" on the left, the code in `number` on the right, over the same 1px line |
+| **Room code**, R2 | Stands in the place of the score while the creator waits: the label "Room code" on the left, the code in `number` on the right, in two groups of four, over the same 1px line |
 | **Code field**, R2 | The label "Code" above it in `label`. The field takes two of the three columns in its row and is 44px high, with square corners and without a fill, with 1px `{colors.border-interactive}`, in Geist Mono at 1rem: below 16px, a phone would zoom in. "Join" takes the third column |
 
 **Motion.** Only a disc moves, and only when it falls: `transform` alone, `--dur-major` (420 ms) with `--ease-entrance`, the same for every row, without a bounce (FR-5). It comes in at the upper edge of the board. The part above that edge is hidden, so the disc never crosses the status line. Focus, hover and texts change immediately, without an animation.

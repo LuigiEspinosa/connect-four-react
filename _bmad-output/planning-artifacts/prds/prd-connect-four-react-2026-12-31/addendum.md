@@ -30,7 +30,7 @@ Numbers that are not given here are set in the architecture step, are configurab
 
 ### NFR-11 Rooms and invitations (release 2)
 
-- The server makes every room code from a cryptographic random source. Codes are not in sequence, not chosen by a player, and not reused while a room is open.
+- The server makes every room code from a cryptographic random source. Codes have eight characters, without characters that look alike. They are not in sequence, not chosen by a player, and not reused while a room is open.
 - A third person without a valid seat token is refused and sees no board, seat or move.
 - An unknown, expired, finished or full room gives the same reply.
 - Failed joins are limited for each client address, with IPv6 counted by its /64 network. A high total raises an alert.
@@ -51,7 +51,7 @@ Numbers that are not given here are set in the architecture step, are configurab
 - A client that stops reading is disconnected, and the messages waiting for it never grow past a fixed number.
 - The server does not compress messages.
 - The number of connections is limited in total, at once per address, and per minute per address. Over the total, new connections are refused and running games go on.
-- New rooms are limited per address and in total. Over the total, the reply says that the server is full.
+- New rooms are limited per address and in total. Over either limit, the reply says that the server is full.
 - IPv6 clients are counted by their /64 network.
 - The client address is taken from the proxy only when the request came from the trusted proxy, and the server can be reached only through that proxy.
 - The memory used for counting is itself limited and forgets old addresses.
@@ -68,7 +68,7 @@ Numbers that are not given here are set in the architecture step, are configurab
 - A client that sends its request too slowly, or with too many headers, is cut off.
 - A connection that neither creates nor joins a room in time is closed.
 - The server checks regularly that each connection is alive, and closes one that does not answer.
-- When a player does not move within the 5 minutes, the game ends, even while both connections are alive.
+- When a player's clock runs out (FR-19), the game ends, even while both connections are alive.
 - After 5 minutes without the dropped player, the other player is told and the room closes.
 - Finished rooms are removed, and no room outlives a fixed age. That age is applied between games, never during one.
 - When a connection ends, everything it used is released. After 1,000 connects and disconnects the counts are back where they started.
@@ -155,12 +155,14 @@ Seven more points came up in the review. The owner confirmed them on the same da
 
 A last check of the final text found twelve small gaps. They were closed on the same day, as the owner confirmed, and the memlog lists them.
 
+The UX step added three points about online play, also confirmed by the owner on that day: "More time" (FR-19), an invitation that starts its 10 minutes again (FR-16), and the question before the browser goes back (FR-9). The room code got its length then too (NFR-11).
+
 ## 4. Words, and how a game can end
 
 - **Win:** a move completes a line of four or more discs of one player: across, up and down, or diagonal. When it completes more than four, or more than one line, every disc of those lines is highlighted.
 - **Draw:** the board is full and nobody has won.
 - **Abandoned:** the game ended before a win or a draw.
-- **Leave:** end a running game as abandoned, go away from a finished one or, online, from a room that still waits for the second player. Online, closing or reloading the page is a lost connection (FR-20), not leaving.
+- **Leave:** end a running game as abandoned, go away from a finished one or, online, from a room that still waits for the second player. Online, closing, reloading or going away from the page is a lost connection (FR-20), not leaving.
 - **Restart:** offline only, end the running game and begin a new one at once.
 - **Rematch:** the next game between the same players, with the same settings. The score goes on.
 - **New game:** back to setup, with the score at 0 to 0.

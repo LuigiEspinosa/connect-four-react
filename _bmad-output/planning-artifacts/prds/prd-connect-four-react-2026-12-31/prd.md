@@ -37,14 +37,14 @@ The release is the one in which a requirement ships. What ships in release 1 sta
 | ID | Release | Requirement |
 |---|---|---|
 | FR-1 | 1 | **Drop a disc.** Seven column buttons drop the disc. They work with mouse, touch and keyboard. Keyboard focus always shows a ring, a mouse click does not. Focus stays on the column after a move. |
-| FR-2 | 1 | **A press that does not count.** A full column keeps its focus and says that it is full. A press changes neither the board nor the turn when the column is full, when it is the other side's turn, while a disc is falling (with reduced motion, for the same short time), or after the end of the game. A double press counts once. |
+| FR-2 | 1 | **A press that does not count.** A full column keeps its focus and says that it is full. A press changes neither the board nor the turn when the column is full, when it is the other side's turn, while a disc is falling (with reduced motion, for the same short time), or while no game is running, for example after the end. In release 2, the same holds while the connection is lost or an earlier press waits for the server. A double press counts once, and so does a key that is held down. |
 | FR-3 | 1 | **Status line.** One status line says each move, turn and result as a whole sentence, and screen readers read it out. |
 | FR-4 | 1 | **Two shapes.** One player has solid discs, the other has rings. The difference holds in greyscale. Each player keeps the shape for the whole session and, in release 2, both pages of an online game show the same shapes. |
 | FR-5 | 1 | **Drop animation.** The drop is animated without a bounce. With reduced motion switched on, nothing moves. |
 | FR-6 | 1 | **End of a game.** The end shows win, draw or abandoned, highlights the winning four, and offers a new game and, where the table in the addendum says so, a rematch. An abandoned game says why it ended and who gets the point. |
 | FR-7 | 1 | **Score.** A win gives one point, a draw none. The score counts the current session only, and nothing is stored between visits. Offline, a game that is left or restarted does not count: no point, and the same player starts again. |
-| FR-8 | 1 | **Who starts.** The start alternates after every game, draws included, in every mode. Against the computer the person starts the first game, at one screen Player 1 does. |
-| FR-9 | 1 | **Back, leave and restart.** A player can always go back from setup and leave a game. Leaving or restarting a running game asks once for confirmation. A finished game does not ask. |
+| FR-8 | 1 | **Who starts.** The start alternates after every game that counts (FR-7), draws included, in every mode. Against the computer the person starts the first game, at one screen Player 1 does. |
+| FR-9 | 1 | **Leave and restart.** A player can leave a game at any time. Leaving or restarting a running game asks once for confirmation. In release 2, so does the browser's back while an online game is running. A finished game does not ask. |
 | FR-18 | 1 | **Names.** The players are "Player 1" and "Player 2" at one screen, "You" and "Computer" against the computer and, in release 2, "You" and "Friend" online. There is no typed name. |
 | FR-24 | 1 | **Setup.** A player picks the mode: two players at one screen, or against the computer with a level. |
 
@@ -63,9 +63,9 @@ The release is the one in which a requirement ships. What ships in release 1 sta
 | ID | Release | Requirement |
 |---|---|---|
 | FR-15 | 2 | **Create and share a room.** One player creates a room in setup and shares it with a visible code, a copy link button, and the phone's share sheet where it exists. When no room can be created, because the server is full or cannot be reached, the page says so. |
-| FR-16 | 2 | **Join a room.** The second player opens the link, or enters the code in setup, joins with one click and starts the first game. An invitation that nobody used expires after 10 minutes, and its creator is told. Until then the creator's seat is held, also without a connection. If the creator is away when the second player joins, the 5 minutes of FR-20 start at that moment. |
-| FR-17 | 2 | **One reply for a failed join.** A join that fails for any reason gives one reply: "This room is not available". Coming back to a room that has closed gives the same reply. |
-| FR-19 | 2 | **Clock.** Each move has a clock of 5 minutes, shown and explained. When it runs out, the game ends and the other player gets the point. The offline modes have no clock. |
+| FR-16 | 2 | **Join a room.** The second player opens the link, or enters the code in setup, joins with one click and starts the first game. An invitation that nobody used expires after 10 minutes, and its creator is told. The page warns the creator one minute before, and each press on the copy link or share button starts the 10 minutes again. Until the invitation expires, the creator's seat is held, also without a connection. If the creator is away when the second player joins, the 5 minutes of FR-20 start at that moment. |
+| FR-17 | 2 | **One reply for a failed join.** A join that the server refuses gives one reply, whatever the reason: "This room is not available". Coming back to a room that has closed gives the same reply. When the server cannot be reached, the page says that instead. |
+| FR-19 | 2 | **Clock.** Each move has a clock of 5 minutes, shown and explained. In the last minute the player is warned and can take 5 more minutes, up to ten times in one move. When the clock runs out, the game ends and the other player gets the point. The offline modes have no clock. |
 | FR-20 | 2 | **Lost connection.** A player who loses the connection keeps the seat for 5 minutes, also through a page reload. The page tries to come back by itself for as long as the seat is held, the other player sees that the seat is held, and the clock keeps running. After the 5 minutes the other player is told, gets the point if a game is running, and the room closes. |
 | FR-21 | 2 | **Leaving a room.** A player may leave at any time, also while the other one is away. The other one is told, if connected, and gets the point if a game is running. The room closes. |
 | FR-22 | 2 | **Rematch for two.** An online rematch needs both players. It is offered while both are in the room, and begins when both have asked for it. |
@@ -111,10 +111,7 @@ Visits, number of games and time played are not goals, and nobody counts them.
 
 ## 7. Open for later steps
 
-None of these blocks the next steps. [review-product-lens.md](review-product-lens.md) ends with smaller points for the UX step.
+None of these blocks the next steps. The questions for the UX step are answered in [EXPERIENCE.md](../../ux-designs/ux-connect-four-react-2026-12-31/EXPERIENCE.md).
 
-1. **UX step:** is the board itself read out as a table or as one described image, and do the arrow keys also move between the columns?
-2. **UX step:** must the online clock be adjustable to meet NFR-2?
-3. **UX step:** do the browser's own back, reload and close also ask before they end an offline game?
-4. **Before the levels are tuned:** how strong can the computer play within its time limit on a real phone? One short benchmark answers it, and names the mid-range phone of FR-13.
-5. **Before release 2:** does a silent online connection stay open? One short test answers it.
+1. **Before the levels are tuned:** how strong can the computer play within its time limit on a real phone? One short benchmark answers it, and names the mid-range phone of FR-13.
+2. **Before release 2:** does a silent online connection stay open? One short test answers it.

@@ -22,14 +22,14 @@ One web page in English, for phones first, then for desktops (NFR-3, NFR-4, NFR-
 
 The game has two screens and no menu, in release 2 too.
 
-**Start** opens when the page loads, after New game and, R2, from an invitation link or after a failed return to a room. The player picks a mode (FR-24) in one step, so nothing in it needs a way back (FR-9). From top to bottom ([picture](mockups/start-phone.html)):
+**Start** opens when the page loads, after New game and, R2, from an invitation link or after a failed return to a room. The player picks a mode (FR-24) in one step, so nothing in it needs a way back. From top to bottom ([picture](mockups/start-phone.html)):
 
 1. The name, and "Drop a disc into a column. Four in a row wins: across, up and down, or diagonal."
 2. **Against the computer**: "You start, with the solid discs." Easy, Medium, Hard, without any promise (FR-11 to FR-14).
 3. **At one screen**: "Player 1 starts, with the solid discs." Two players (FR-10).
 4. **Online**, R2: "Whoever joins starts, with the rings. Each move has 5 minutes. When they run out, the other player gets the point. Keep this page open while you play." Create a room, and below it the code field with Join (FR-15, FR-16).
 
-R2: an invitation link puts the group **Your invitation** first: "You start, with the rings.", then the last three sentences of Online (FR-19), and Join. The seat is taken only by pressing Join, not by opening the link (NFR-11).
+R2: an invitation link puts the group **Your invitation** first: "You start, with the rings.", then the last three sentences of Online (FR-19), and Join. The seat is taken only by pressing Join, not by opening the link (NFR-11). Once Join has worked, the code leaves the address, so this group does not come back.
 
 **Game** opens after one press on a button of the Start screen and, R2, after a reload while the seat is held. From top to bottom: name and mode label, score, status line, board, action row ([picture](mockups/game-phone.html)).
 
@@ -52,7 +52,7 @@ Short, plain, whole sentences that say what happened and what to do next: "Colum
 | **Disc** | Solid for Player 1, for you against the computer and, R2, for the player who made the room. So online "You" can be the ring (FR-4) |
 | **Action row** | One line of text, which is read out with the first button below it, and up to three buttons, as below |
 | **Clock**, R2 | Always visible on both pages while a game runs, and counts for the player whose turn it is. Named "Time left", and outside the status message, so it does not speak by itself |
-| **Room code**, R2 | Has no characters that look alike, and is read out letter by letter |
+| **Room code**, R2 | Eight characters in two groups of four, without characters that look alike (NFR-11). Read out letter by letter |
 | **Code field**, R2 | The only field in the game, for a code and nothing else (NFR-17). Small letters and spaces do no harm, a pasted link counts as its code, and Enter works like Join. The phone's keyboard starts in capitals and corrects nothing |
 
 | Action row | First place | Second place | Third place |
@@ -63,7 +63,7 @@ Short, plain, whole sentences that say what happened and what to do next: "Colum
 | R2: waiting for the second player | Copy link | Share, where the browser has a share sheet | Leave |
 | R2: game running, online | More time, in your last minute | Leave | |
 
-**The question** (FR-9). While a game runs, Restart and Leave ask once, in place: "End this game?" ([picture](mockups/game-desktop.html)), online "End this game? Friend gets the point." End game appears where no button was, so a double press never ends a game. The game goes on meanwhile. A press on a column means Keep playing, and the move counts. The browser's back, reload and close do not ask: an offline game is over then. R2: online, back asks first, like Leave. A second press on back lets the browser go back.
+**The question** (FR-9). While a game runs, Restart and Leave ask once, in place: "End this game?" ([picture](mockups/game-desktop.html)), online "End this game? Friend gets the point." End game appears where no button was, so a double press never ends a game. The game goes on meanwhile. A press on a column closes the question, and FR-2 decides whether the move counts. The browser's back, reload and close do not ask: an offline game is over then. R2: while an online game runs, back asks first, like Leave, and a second press on back lets the browser go back. At any other time, back does not ask. Going back is then a lost connection (FR-20), not leaving.
 
 ## One Move
 
@@ -71,7 +71,9 @@ Short, plain, whole sentences that say what happened and what to do next: "Colum
 2. Then board, score, turn and status line change together.
 3. The computer's disc starts to fall half a second to one second later (FR-13).
 
-While a disc falls, and in the first 420 ms of a screen or a game, a press does nothing. With reduced motion, the same applies for 420 ms after each move (FR-2). So a double press counts once, and so does a key that is held down. R2: online, the disc falls when the server has accepted the move, so both pages show the same board (NFR-10). Until then the column keeps its line.
+While a disc falls, a press does nothing. With reduced motion, the same applies for 420 ms after each move (FR-2). It also applies in the first 420 ms of a screen or a game, and for 420 ms after the question opens or a game ends. So a double press counts once. A key that is held down is one press.
+
+R2: online, the disc falls when the server has accepted the move, so both pages show the same board (NFR-10). Until then the column keeps its line, and another press on a column does nothing. If the connection is lost first, the line goes and the move is not sent again. After the return, the board shows what counted.
 
 ## State Patterns
 
@@ -92,9 +94,10 @@ R2, on Start. A message stands in the group whose button was pressed. After a fa
 
 | What happens | Message |
 |---|---|
-| Create a room, Join | "Creating a room.", "Joining." |
-| No room can be created (FR-15, NFR-13) | "The server is full." or "The server cannot be reached.", then "Try again later, or play offline." |
-| A join or a return fails, for any reason (FR-17) | "This room is not available. Check the code, or create a new room and send your friend the link." In Online it is also read out with the code field. All other choices stay |
+| Create a room, Join | "Creating a room.", "Joining." While it stands, no other press on Start counts |
+| No answer within 5 seconds, to either of them (FR-15, FR-17) | "The server cannot be reached. Try again later, or play offline." A join that was given up takes no seat |
+| No room can be created (FR-15, NFR-13) | "The server is full. Try again later, or play offline." |
+| The server refuses a join or a return, for any reason (FR-17) | "This room is not available. Check the code, or create a new room and send your friend the link." In Online it is also read out with the code field. All other choices stay |
 | Join without a code | "Type the code from your friend first." |
 
 R2, on Game. Where a slash stands, each player reads one of the two:
@@ -113,13 +116,13 @@ R2, on Game. Where a slash stands, each player reads one of the two:
 | Back in time | "You are back.", then what happened last, such as "Friend played column 3." / "Friend is back." | the turn or the result |
 | The room closes during a game (FR-20, FR-21, FR-23, NFR-14) | "Friend did not come back. You get the point.", "Friend left. You get the point.", "You left. Friend gets the point.", "The game server restarted. Nobody gets a point." or "Something went wrong in this room. Nobody gets a point." | "Game ended" |
 | The room closes while no game runs (FR-16, NFR-15) | The same reasons without the point, "Nobody used the invitation in 10 minutes." or "This room was open for too long." | "Room closed" |
-| Rematch (FR-22) | "You asked for a rematch. Friend has to agree." / "Friend asks for a rematch." | the result |
+| Rematch (FR-22). The button stays, and a second press repeats the sentence | "You asked for a rematch. Friend has to agree." / "Friend asks for a rematch." | the result |
 
-- **A creator who waits** reads "The invitation is open until 14:35." in the action row. Each press on Copy link or Share starts the 10 minutes again, which adds to FR-16. Leave goes to Start without a question.
+- **A creator who waits** reads "The invitation is open until 14:35." in the action row. Each press on Copy link or Share starts the 10 minutes again (FR-16). Leave goes to Start without a question.
 - **A closed room** says so in the action row, "The room is closed.", and leaves New game as the only button. Board and score stay to look at.
-- **A connection** counts as lost when a move has no answer for 5 seconds or the server is silent for 20. The architecture step may change both numbers. A page that wakes up, because the player unlocks the phone or returns from another app, checks first and takes the clock from the server. It reports a loss only if that fails.
-- **Without a connection** a press on a column does nothing, and after a reload the board is empty until the server answers (FR-20, NFR-12).
-- **More time** sets the clock back to 5 minutes, up to ten times in one move, which adds to FR-19.
+- **A connection** counts as lost when a move has no answer for 5 seconds or the server is silent for 20. The architecture step may change both numbers. A page that wakes up, because the player unlocks the phone or returns from another app, checks first and takes the clock from the server. It reports a loss only if that fails. When the time of the seat is over, it stops trying, and that is a failed return.
+- **Without a connection** a press on a column does nothing. The only button is Leave, which asks while a game runs, or New game after the end. It works at once without the server, and the page forgets the seat. After a reload the same applies, and the board is empty until the server answers (FR-20, NFR-12).
+- **More time** sets the clock back to 5 minutes, up to ten times in one move (FR-19).
 
 ## Interaction Primitives
 
@@ -158,7 +161,7 @@ If it goes wrong: she presses Leave by mistake, reads "End this game?", presses 
 
 ### Flow 2: UJ-2, Teo plays against Iris (release 2)
 
-1. Teo presses Create a room on his phone. Above the empty board stands the code K7MQ2X. He presses Share and sends the link to Iris.
+1. Teo presses Create a room on his phone. Above the empty board stands the code K7MQ 2XRT. He presses Share and sends the link to Iris.
 2. Iris opens it. "Your invitation" stands first, and one tap on Join takes her to the board: "You joined. Your turn." She has the rings.
 3. They play. Teo's train enters a tunnel, and both read that his seat is held.
 4. **Climax:** Teo's page comes back by itself, with the same board and the disc that Iris dropped meanwhile: "You are back. Friend played column 3. Your turn."
