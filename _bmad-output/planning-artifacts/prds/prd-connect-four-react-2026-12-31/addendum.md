@@ -14,6 +14,7 @@ Numbers that are not given here are set in the architecture step, are configurab
 - A running game is ended or reset only by a deliberate action of a player. Online, the server also ends a game as FR-19, FR-20, FR-23 and NFR-14 say.
 - In release 1 there is no game server, so the page opens no connection. No page is allowed to frame the game until the hub embeds it.
 - The rule for the proxy's log in NFR-17 holds from release 1 on, because the page already uses the game's hostname.
+- The page is deployed from release 1 on, so its releases follow three rules. The rules of NFR-18 for the credential that deploys and for actions from others hold for the page too. A known vulnerability rated high or critical in a package that ships with the page blocks a release.
 
 ### NFR-10 The server decides the game (release 2)
 
@@ -38,10 +39,10 @@ Numbers that are not given here are set in the architecture step, are configurab
 
 ### NFR-12 Coming back to a seat (release 2)
 
-- Coming back needs a secret token of at least 128 bits that only that seat's browser has. The room code alone never opens a taken seat.
+- Coming back needs a secret token of at least 128 bits that only that seat's browser tab has. The room code alone never opens a taken seat.
 - The token travels only in the first message, never in an address. Each return issues a new token and ends the old connection. The old token stops working once the new one is in use.
-- The browser keeps the token in session storage and removes it when the player leaves or the room closes. It is never in local storage, in an address or in a log.
-- After a lost connection the page waits a random time before it tries again, waits longer after each failure, and stops after a fixed number of tries.
+- The browser keeps the token in session storage and removes it when the player leaves or the room closes. So a reload brings the player back, and a new tab does not. It is never in local storage, in an address or in a log.
+- After a lost connection the page waits a random time before it tries again, waits longer after each failure, and stops when the seat is no longer held (FR-16, FR-20).
 
 ### NFR-13 Limits (release 2)
 
@@ -152,17 +153,19 @@ Seven more points came up in the review. The owner confirmed them on the same da
 | The room when a player leaves | Closes, and the other player is told | FR-21 |
 | The seat token in the browser | Removed when the player leaves or the room closes, not after each game, because a room can hold several games | NFR-12 |
 
+A last check of the final text found twelve small gaps. They were closed on the same day, as the owner confirmed, and the memlog lists them.
+
 ## 4. Words, and how a game can end
 
 - **Win:** a move completes a line of four or more discs of one player: across, up and down, or diagonal. When it completes more than four, or more than one line, every disc of those lines is highlighted.
 - **Draw:** the board is full and nobody has won.
 - **Abandoned:** the game ended before a win or a draw.
-- **Leave:** end a running game as abandoned, or go away from a finished one. Online, closing or reloading the page is a lost connection (FR-20), not leaving.
+- **Leave:** end a running game as abandoned, go away from a finished one or, online, from a room that still waits for the second player. Online, closing or reloading the page is a lost connection (FR-20), not leaving.
 - **Restart:** offline only, end the running game and begin a new one at once.
 - **Rematch:** the next game between the same players, with the same settings. The score goes on.
 - **New game:** back to setup, with the score at 0 to 0.
 - **Session:** all games from one setup to the next. Offline it also ends when the page is closed or reloaded, online when the room closes.
-- **Room:** a private place for one online session, with two **seats**, one for each player. A finished room is one that has closed.
+- **Room:** a private place for one online session, with two **seats**, one for each player. A player whose seat is held counts as in the room. A finished room is one that has closed.
 - **Invitation:** the code and the link of a room.
 
 Every way a game can end:
@@ -179,4 +182,4 @@ Every way a game can end:
 | The server restarts (FR-23) | online | abandoned | no one | no | is gone |
 | The room fails (NFR-14) | online | abandoned | no one | no | closes |
 
-An abandoned game says why it ended (FR-6). A room also closes when nobody used its invitation (FR-16), and when it reaches its age limit between two games (NFR-15).
+An abandoned game says why it ended (FR-6). When a room closes, each connected player is told why. A player who comes back later gets only the reply of FR-17. A room also closes when nobody used its invitation (FR-16), and when it reaches its age limit between two games (NFR-15).
