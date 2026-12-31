@@ -240,3 +240,14 @@ _bmad/*
 # Evidence written by the jury QA scripts
 .jury/
 .shots/
+
+# Key and credential files stay local
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+id_ecdsa*
+credentials*.json
+service-account*.json
