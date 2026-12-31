@@ -70,12 +70,22 @@ describe("applyMove", () => {
     });
   });
 
+  it("adds every win to the score", () => {
+    play(PLAYER_1_WIN);
+    state().rematch();
+    play(PLAYER_1_WIN);
+    state().rematch();
+    play(PLAYER_2_WIN);
+    expect(state().scores).toEqual({ player1: 2, player2: 1 });
+  });
+
   it("ends in a draw on the 42nd move and keeps the score", () => {
     play(PLAYER_1_WIN);
     state().rematch();
     play(DRAW.slice(0, -1));
     expect(state().phase).toBe("PLAYING");
     play(DRAW.slice(-1));
+    expect(state().board.flat()).not.toContain(0);
     expect(state()).toMatchObject({
       phase: "DRAW",
       winner: null,
@@ -105,26 +115,30 @@ describe("applyMove", () => {
 });
 
 describe("rematch", () => {
-  it("clears the board and keeps the mode and the score", () => {
-    play(PLAYER_2_WIN);
-    state().rematch();
-    expect(state()).toMatchObject({
-      board: emptyBoard(),
-      phase: "PLAYING",
-      winner: null,
-      mode: "local",
-      scores: { player1: 0, player2: 1 },
-    });
-  });
+  it.each([
+    { result: "win", moves: PLAYER_2_WIN, scores: { player1: 0, player2: 1 } },
+    { result: "draw", moves: DRAW, scores: { player1: 0, player2: 0 } },
+  ])(
+    "clears the board and keeps the mode and the score after a $result",
+    ({ moves, scores }) => {
+      play(moves);
+      state().rematch();
+      expect(state()).toMatchObject({
+        board: emptyBoard(),
+        phase: "PLAYING",
+        currentPlayer: 1,
+        winner: null,
+        mode: "local",
+        scores,
+      });
+    },
+  );
 });
 
 describe("newGame", () => {
-  it("returns to the menu with the score at zero", () => {
-    play(PLAYER_1_WIN);
+  it("returns to the initial state, the menu with the score at zero", () => {
+    play(PLAYER_2_WIN); // ends on player 2's turn, so a kept turn shows
     state().newGame();
-    expect(state()).toMatchObject({
-      phase: "MENU",
-      scores: { player1: 0, player2: 0 },
-    });
+    expect(state()).toEqual(useGameStore.getInitialState());
   });
 });
