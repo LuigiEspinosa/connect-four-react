@@ -79,7 +79,7 @@ Numbers that are not given here are set in the architecture step, are configurab
 - Only the game's own page may open a connection: the origin must match exactly, and a missing origin is refused. Tests cover another site, a look-alike host, "http" instead of "https", and "null".
 - The game connection is encrypted with TLS 1.2 or newer. An unencrypted connection never carries a game message.
 - The server neither sets nor reads cookies, and sends no permissive cross-origin header.
-- Only the game connection and the health check answer. The health check reveals nothing, and everything else gives 404.
+- Only the game connection and the health check answer. The health check shows only whether all is well, and everything else gives 404.
 
 ### NFR-17 Privacy (release 2)
 
@@ -109,18 +109,18 @@ Decided:
 - A full column uses "aria-disabled", so that it keeps the focus.
 - The online server is written in Go.
 
-Recommended by the research, for the architecture step to settle:
+Recommended by the research, and settled in the architecture:
 
 - The computer's move is worked out in a Web Worker that watches its own time limit.
 - The Go library coder/websocket, version 1.8.16 or later.
 - One hostname for the page and the server.
 
-Found in the review, for the architecture step to settle:
+Found in the review, and settled in the architecture:
 
-- Whether a player who comes back to a held seat finds a place when the server is full.
-- How the alert of NFR-11 reaches the owner.
+- A player who comes back to a held seat finds a place, also when the server is full (AD-12).
+- The alert of NFR-11 reaches the owner through the uptime monitor on the health check (AD-13).
 
-To test before release 2: whether the proxy keeps a silent connection open. One short test answers it.
+To test before release 2: whether a waiting room keeps its connection for nine minutes, with the sign of life of AD-10 as its only traffic.
 
 The Cuatro token contract of NFR-1 is in the cuatro-portfolio repository, in its contracts folder.
 

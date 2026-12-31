@@ -71,7 +71,7 @@ There is no test server. On the developer's computer, Vite passes `/play` on to 
 
 - **Binds:** FR-1, FR-2, FR-3, FR-5, NFR-9
 - **Prevents:** screens that ignore presses by rules of their own, and a status line ahead of the disc.
-- **Rule:** An accepted move first sets `falling`. 420 ms later, a timer of the store lets it land: board, turn, result and score change together. Reduced motion leaves out only the movement. One lock in the store decides whether a press counts, for every case of FR-2 and of "One Move" in EXPERIENCE.md. Online, a `state` of the same game with exactly one more move starts a fall, and any other replaces the match at once. One that arrives during a fall waits for the landing, in order.
+- **Rule:** An accepted move first sets `falling`. 420 ms later, a timer of the store lets it land: board, turn, result and score change together. Reduced motion leaves out only the movement. One lock in the store decides whether a press counts, for every case of FR-2 and of "One Move" in EXPERIENCE.md. Only a held Enter key is out of its sight: every button stops the repeated `keydown` of Enter, and of no other key, before it becomes a click. Online, a `state` of the same game with exactly one more move starts a fall, and any other replaces the match at once. One that arrives during a fall waits for the landing, in order.
 
 ### AD-3: The computer always answers in time
 
@@ -83,7 +83,7 @@ There is no test server. On the developer's computer, Vite passes `/play` on to 
 
 - **Binds:** NFR-1 to NFR-5, NFR-9
 - **Prevents:** a game that the hub cannot embed, and an open page that breaks when a new version goes out.
-- **Rule:** `mount(element)` returns a function that removes everything it started. Whoever calls it gives the element a definite height, the page `100svh`. Only `main.tsx` and `page.css` touch the page around it. The game's outermost element is its only size container (`container-type: size`), and everything inside uses CSS Modules and measures it (`cqi`, `cqb`), never the window. The contract's `--t-display` and `--page-pad` hold window units, so the game sets both again inside the container, with the same numbers in `cqi`. There is no router: Start and Game are states of the store. The worker starts with the game, and no other file is loaded later. What Chrome 111, Firefox 114 or Safari 16.4 lacks may only add something.
+- **Rule:** `mount(element)` returns a function that removes everything it started. Whoever calls it gives the element a definite height, the page `100svh`. Only `main.tsx` and `page.css` touch the page around it. The game's outermost element is its only size container (`container-type: size`), and everything inside uses CSS Modules and measures it (`cqi`, `cqb`), never the window. It scrolls by itself (`overflow-y: auto`), because older browsers do not scroll the page to what sticks out of such a container. The contract's `--t-display` and `--page-pad` hold window units, so the game sets both again inside the container, with the same numbers in `cqi`. There is no router: Start and Game are states of the store. The worker starts with the game, and no other file is loaded later. What Chrome 111, Firefox 114 or Safari 16.4 lacks may only add something.
 
 ### AD-5: Online play is one folder behind one switch
 
@@ -105,7 +105,7 @@ There is no test server. On the developer's computer, Vite passes `/play` on to 
   - `Content-Security-Policy: default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`. R2 changes only `connect-src`, to `wss://four.cuatro.dev`.
   - `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`, `Strict-Transport-Security: max-age=31536000`.
 
-  So the build writes no inline script or style and no `data:` address (`assetsInlineLimit: 0`, no module preload polyfill). A test of the built image checks this and the headers. `index.html` is sent with `no-cache`, files with a hash in their name are kept for a year, and an unknown path gives 404 with `no-store`.
+  So the build writes no inline script or style and no `data:` address (`assetsInlineLimit: 0`, no module preload polyfill). A test of the built image checks this and the headers. `index.html` is sent with `no-cache`, files with a hash in their name are kept for a year, and an unknown path gives 404 with `no-store`. Caddy writes no access log.
 
 ### AD-8: Strict messages, one answer (R2)
 
@@ -113,7 +113,7 @@ There is no test server. On the developer's computer, Vite passes `/play` on to 
 - **Prevents:** a page and a server that read the same message differently.
 - **Rule:** "The messages" is complete. Each is one flat JSON object with its name in `type`, in one uncompressed text message. The server reads `v` first, then the rest with `encoding/json/v2`. It refuses unknown fields, and by a check of its own also missing ones and `null`, which the package reads as 0.
   - **Wrong form:** closes the connection, also a column that is not a whole number from 0 to 6. Only a `code` or `token` of the wrong form gets `refused`, like a wrong one. The page ignores a wrong message, and checks each by hand-written code.
-  - **Wrong moment:** old numbers, the other player's turn or a full column change nothing and get the unchanged `state`. So does `sync`. Until its `confirm` succeeds, a connection may send only its first message, `confirm` and `alive`, and gets no `state`. Anything else closes it, and so does a later `create`, `join` or `return`.
+  - **Wrong moment:** a message of the right form that does not fit the moment changes nothing and gets the unchanged `state`: old numbers, the other player's turn, a full column, a second `rematch`, an early `more`, a late `renew`. So does `sync`. Until its `confirm` succeeds, a connection may send only its first message, `confirm` and `alive`, and gets no `state`. Anything else closes it, and so does a later `create`, `join` or `return`.
   - **Answers:** every change sends one `state` to each seat. `refused` ends the connection. Close codes mean nothing to the page.
 
   The tests of both sides read the good and bad examples in `shared/messages.json`. Every change of a message raises `v`.
@@ -125,13 +125,13 @@ There is no test server. On the developer's computer, Vite passes `/play` on to 
 - **Rule:** `create`, `join` and `return` get an `offer` with a new token. The page stores it and sends `confirm`. Only that makes the room, takes the seat, or hands it over and ends the old connection.
   - **Offers** reserve nothing. The first `confirm` for a free seat wins, a later one is refused, and the limits for rooms are checked when the room is made. An offer to `create` or `join` ends with its connection. A `return` whose token still waits for its `confirm` counts as that `confirm`, and ends the connection on which it was offered.
   - **Tokens:** at a return, the old one stays good until a new one is used, in `confirm` or in another `return`. A seat remembers at most four unused ones, and using one ends all others. The server keeps only their hashes.
-  - **The page** gives up without an offer to `create` or `join` after 5 seconds, and closes the connection. After `confirm`, a missing answer is a lost connection (AD-10). It shows Game with the first `state`, or at once when it comes back. Session storage holds the token, the last `hold` (until the first `state`, 5 minutes) and whether the room waits, plays or is between games, until the page is refused, the room closes or the player leaves. A stored token goes before a code in the address.
+  - **The page** gives up without an offer to `create` or `join` after 5 seconds, and closes the connection. After `confirm`, a missing answer is a lost connection (AD-10). It shows Game with the first `state`, or as soon as it tries to come back. Session storage holds the token and the last `state`, until the page is refused, the room closes or the player leaves. Before the first `state` it holds `you` instead, 1 after `create` and 2 after `join`, and `hold` counts as 5 minutes. A stored token goes before a code in the address.
 
 ### AD-10: Staying connected (R2)
 
 - **Binds:** FR-19, FR-20, FR-23, NFR-12, NFR-15
 - **Prevents:** seats lost by a hidden tab, and clocks that differ between two devices.
-- **Rule:** The server sends `alive`, and the page answers at once from its message handler, never by a timer. Each side counts the connection as lost after 20 seconds without a message, the page also when one of its messages, `alive` aside, has no answer after 5. Whoever counts it as lost closes it. A connection that ends after a `state` with `closed` is no loss, even while that `state` waits for a landing. A page that wakes up sends `sync`. After a loss it waits a random time of up to 1 second, doubles that limit after each failure up to 15 seconds, and sends `return`, until it is refused or `hold` is over. It never sends a move again. Times in messages are milliseconds left, measured by the server.
+- **Rule:** The server sends `alive`, and the page answers at once from its message handler, never by a timer. Each side counts the connection as lost after 20 seconds without a message, the page also when one of its messages, `alive` aside, has no answer after 5. Whoever counts it as lost closes it. A connection that ends after a `state` with `closed` is no loss, even while that `state` waits for a landing. A page that wakes up sends `sync`. After a loss it waits a random time of up to 1 second, doubles that limit after each failure up to 15 seconds, and sends `return`, until it is refused or `hold` is over. A try without an `offer` after 5 seconds has failed, also when the connection does not open. It never sends a move again. Times in messages are milliseconds left, measured by the server.
 
 ### AD-11: One lock per room, due times first (R2)
 
@@ -149,13 +149,13 @@ There is no test server. On the developer's computer, Vite passes `/play` on to 
 
 - **Binds:** NFR-11, NFR-16, NFR-17, NFR-18
 - **Prevents:** personal data in a log line, and an alert that nobody sees.
-- **Rule:** One function writes the log: a fixed event name, counts, and a random id per connection. Go's own web server and caught failures log through it, by event name only. What is refused before a connection opens is only counted, in one line a minute. `/health` answers 200, or 503 for 15 minutes after the alert for failed joins, always with an empty body. Only the uptime monitor acts on the 503: the container's own health check accepts both, and the proxy has none. Caddy writes no access log.
+- **Rule:** One function writes the log: a fixed event name, counts, and a random id per connection. Go's own web server and caught failures log through it, by event name only. What is refused before a connection opens is only counted, in one line a minute. `/health` answers 200, or 503 for 15 minutes after the alert for failed joins, always with an empty body. Only the uptime monitor acts on the 503: the container's own health check accepts both, and the proxy has none.
 
 ### AD-14: One workflow, from push to live
 
 - **Binds:** NFR-6, NFR-9, NFR-10, NFR-14, NFR-18
 - **Prevents:** a release around the checks, and games that end because only the page changed.
-- **Rule:** Every push to main runs all checks, then builds the images, then deploys, one run at a time.
+- **Rule:** Every push to main runs all checks, builds the images, starts each new one once under the rules of AD-15, then deploys, the room server before the page, one run at a time.
   - Page: Biome, types, tests, 80 percent coverage of rules and computer, `npm audit --omit=dev --audit-level=high`.
   - R2, server: `go vet`, tests with the race detector, 80 percent coverage, a short fuzz run, `go mod verify`, `govulncheck`.
   - Both rules: the boards of NFR-10 in `shared/boards.json`.
@@ -180,15 +180,15 @@ The same names in the store, in `state`, in tests and in Go. They replace the na
 | `you` | 1 or 2, null at one screen |
 | `result`, `why` | null, `win`, `draw` or `abandoned`. Why it was abandoned: `left`, `time`, `away`, `restart`, `fault`, otherwise null |
 | `point`, `score` | Who got the point of this game: 1, 2 or null. The points of player 1 and player 2 |
-| Page only | `mode`: `local`, `ai`, R2 `online`, null on Start. `level`: `easy`, `medium`, `hard`. `falling`: a column or null. `question`: whether "End this game?" is open. R2 `link`: `open`, `lost` |
+| Page only | `mode`: `local`, `ai`, R2 `online`, null on Start. `level`: `easy`, `medium`, `hard`. `falling`: a column or null. `question`: null, or what End game will do, `restart` or `leave`. R2 `link`: `open`, `lost` |
 | R2: `clock`, `more` | Time left for this move, null while no game runs. How often More time was used in it |
-| R2: `away`, `hold` | Whether the friend is away. How long this player's seat is held at most, counted from the loss: 5 minutes, while the creator waits `left` and 5 more |
+| R2: `away`, `hold` | Whether the friend is away, false while the creator waits. How long this player's seat is held at most, counted from the loss: 5 minutes, while the creator waits `left` and 5 more |
 | R2: `rematch`, `invite` | The players who asked for one. `code` and `left` while the creator waits, otherwise null |
 | R2: `closed` | null, or why the room closed: `left`, `away`, `unused`, `age`, `restart`, `fault` |
 
 - **Player 1** has the solid discs: Player 1 at one screen, the person against the computer, the creator online. Player 1 starts the first game, online player 2 does (FR-8).
 - **Columns** are 0 to 6 from the left, and 1 to 7 only in text.
-- **A game runs** while `mode` is set and `result`, `closed` and `invite` are null. After a reload, until the first `state`, the board is empty, `link` is `lost`, and session storage says whether a game runs.
+- **A game runs** while `mode` is set and `result`, `closed` and `invite` are null. After a reload the store starts from session storage, with an empty board, no `clock` and `link` on `lost`, until the next `state`.
 - **A room code** is eight characters from `ABCDEFGHJKLMNPQRSTUVWXYZ23456789`. The page makes capitals and removes spaces before it sends one. The link is `https://four.cuatro.dev/#` and the code.
 
 ## The messages (R2)
@@ -287,7 +287,6 @@ The first story moves the page to these versions, in the order of research.md. B
 
 - **How deep each level looks,** and which phone is the mid-range one: a short benchmark before the levels are tuned (FR-13, FR-14).
 - **The hub's embed:** which page may frame the game, and how the hub gets the build.
-- **Four places where the UX is silent:** a page older than the server (`refused: version`, until then "The server cannot be reached."), a confirmed join without an answer, what Leave shows without a connection, and the sentence after Share in the last minute. The story that meets one asks the owner.
 - **Automatic browser tests:** SM-1 and SM-2 are checked by hand.
 
 ## What the owner has to do
@@ -302,7 +301,7 @@ In this order. The stories write the exact steps.
 4. Hub: no client address in the proxy's log for this hostname, or for 7 days at most (NFR-17).
 5. Server: the compose file, the deploy script, and the key that can start only this script.
 6. GitHub: the environment with the secrets of AD-15, the free alerts for known vulnerabilities and, after the first build, the page's image set to public.
-7. Cloudflare: the DNS record. GitHub: `DEPLOY` set to `page`, which starts the first release.
+7. Cloudflare: the DNS record. GitHub: `DEPLOY` set to `page`. The next push to main is the first release.
 8. Uptime service: a monitor for the page. Hub: the entry in the Registry.
 
 **Release 2, before online play is switched on**
@@ -311,5 +310,5 @@ In this order. The stories write the exact steps.
 10. Hub: the second route, for `/play` and `/health`, like the first one, without a health check and without read or write timeouts.
 11. Hub: this hostname is reachable only through Cloudflare. A request straight to the server gets no answer, over IPv4 and over IPv6 (NFR-13).
 12. Server: the room server in the compose file and the script, with the allowed origin and the proxy's network. Hub: the same in the placement row.
-13. GitHub: its image set to public, then `DEPLOY` set to `page rooms`. Uptime service: a monitor for `/health`.
+13. GitHub: its image set to public, then `DEPLOY` set to `page rooms`. The next push to main puts the room server live, before the switch of step 14. Uptime service: a monitor for `/health`.
 14. The switch of AD-5, then one waiting room left alone for nine minutes. If it loses its connection, the switch goes back.

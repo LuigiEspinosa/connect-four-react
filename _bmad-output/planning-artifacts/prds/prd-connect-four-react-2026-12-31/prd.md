@@ -114,4 +114,4 @@ Visits, number of games and time played are not goals, and nobody counts them.
 None of these blocks the next steps. The questions for the UX step are answered in [EXPERIENCE.md](../../ux-designs/ux-connect-four-react-2026-12-31/EXPERIENCE.md).
 
 1. **Before the levels are tuned:** how strong can the computer play within its time limit on a real phone? One short benchmark answers it, and names the mid-range phone of FR-13.
-2. **Before release 2:** does a silent online connection stay open? One short test answers it.
+2. **Before release 2:** does a waiting room keep its connection? The page and the server exchange a sign of life every 10 seconds, and one test of nine minutes shows whether that is enough.

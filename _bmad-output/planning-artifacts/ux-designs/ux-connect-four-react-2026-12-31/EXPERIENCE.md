@@ -95,10 +95,11 @@ R2, on Start. A message stands in the group whose button was pressed. After a fa
 | What happens | Message |
 |---|---|
 | Create a room, Join | "Creating a room.", "Joining." While it stands, no other press on Start counts |
-| No answer within 5 seconds, to either of them (FR-15, FR-17) | "The server cannot be reached. Try again later, or play offline." A join that was given up takes no seat |
+| No answer within 5 seconds, to either of them, or no connection at all (FR-15, FR-17) | "The server cannot be reached. Try again later, or play offline." A join that was given up takes no seat |
 | No room can be created (FR-15, NFR-13) | "The server is full. Try again later, or play offline." |
 | The server refuses a join or a return, for any reason (FR-17) | "This room is not available. Check the code, or create a new room and send your friend the link." In Online it is also read out with the code field. All other choices stay |
 | Join without a code | "Type the code from your friend first." |
+| Create a room, Join or a return, from a page older than the server | "This page is out of date. Reload it to play online." |
 
 R2, on Game. Where a slash stands, each player reads one of the two:
 
@@ -106,7 +107,7 @@ R2, on Game. Where a slash stands, each player reads one of the two:
 |---|---|---|
 | Waiting for the second player (FR-15) | "Send the link or the code, then come back to this page." | "Waiting for Friend" |
 | Copy link | "The link is copied. Send it, then come back to this page." or "The link could not be copied. Use the code." | the same |
-| Share | No new sentence, also when the sheet is closed. If the browser refuses: "The link could not be shared. Use Copy link or the code." | the same |
+| Share | No new sentence, also when the sheet is closed. In the last minute the first sentence comes back. If the browser refuses: "The link could not be shared. Use Copy link or the code." | the same |
 | One minute left for the invitation (FR-16) | "One minute left. Press Copy link for 10 more minutes." | the same |
 | The second player joins | "Friend joined." / "You joined.", or, if the creator is away, "You joined. Friend is away. The seat is held for up to 5 minutes." | the turn |
 | One minute left (FR-19), also on returning | "One minute left. Press More time for 5 more minutes.", after ten times only "One minute left." An open question goes away | "Your turn" |
@@ -120,8 +121,8 @@ R2, on Game. Where a slash stands, each player reads one of the two:
 
 - **A creator who waits** reads "The invitation is open until 14:35." in the action row. Each press on Copy link or Share starts the 10 minutes again (FR-16). Leave goes to Start without a question.
 - **A closed room** says so in the action row, "The room is closed.", and leaves New game as the only button. Board and score stay to look at.
-- **A connection** counts as lost when a move has no answer for 5 seconds or the server is silent for 20. The architecture step may change both numbers. A page that wakes up, because the player unlocks the phone or returns from another app, checks first and takes the clock from the server. It reports a loss only if that fails. When the time of the seat is over, it stops trying, and that is a failed return.
-- **Without a connection** a press on a column does nothing. The only button is Leave, which asks while a game runs, or New game after the end. It works at once without the server, and the page forgets the seat. After a reload the same applies, and the board is empty until the server answers (FR-20, NFR-12).
+- **A connection** counts as lost when a move has no answer for 5 seconds or the server is silent for 20. The same holds for a seat that was just taken: Game opens then, and says so. The architecture step may change both numbers. A page that wakes up, because the player unlocks the phone or returns from another app, checks first and takes the clock from the server. It reports a loss only if that fails. When the time of the seat is over, it stops trying, and that is a failed return.
+- **Without a connection** a press on a column does nothing. The only button is Leave, which asks while a game runs, or New game after the end. It works at once without the server, and the page forgets the seat. A running game ends with the same sentence as with a connection, "You left. Friend gets the point.", and a creator who waits goes to Start. After a reload the same applies, and the board is empty until the server answers (FR-20, NFR-12).
 - **More time** sets the clock back to 5 minutes, up to ten times in one move (FR-19).
 
 ## Interaction Primitives
